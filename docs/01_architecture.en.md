@@ -14,11 +14,14 @@ This document defines the operational scope, system boundaries, five core defens
 ## 1. Operational Scope and System Boundaries
 
 ### 1.1 Capabilities (Intended Guarantees)
-1. **Non-Simulated Hardware Proof**: Cryptographically proves that telemetry originates from a specific physical silicon or optical device via Physical Unclonable Functions (PUF), eliminating cloud VM emulation.
-2. **Analog-Layer Tamper & Spoofing Jig Detection**: Evaluates phase-lagged cross-correlations across orthogonal physical modalities—electrical power draw ($W$), thermal dissipation ($IR$), and ambient electromagnetic noise ($RF$)—to reject synthetic waveform injectors.
-3. **Speed-of-Light Spatial-Temporal Locking**: Anchors physical location and trajectory via nanosecond Round-Trip Time (RTT-ToF) and Channel State Information (CSI) multipath signatures online, or bounded inertial navigation offline.
-4. **OS-Untrusted Direct Enclave Binding**: Bypasses host operating systems and hypervisors by routing raw Analog-to-Digital Converter (ADC) streams directly into a Trusted Execution Environment (TEE) or Hardware Security Module (HSM).
-5. **Tiered Alibi Grading**: Assigns a deterministic assurance rank (`Tier 1` through `Tier 3`) based on the physical packaging and sensor integration depth of the hardware node.
+
+The items below state design intent. Each is conditional on the cited open items in `../ISSUES.en.md`; none should be read as a present-tense guarantee (see the maturity-tag legend in `../README.md`).
+
+1. **Non-Simulated Hardware Proof**: Intended to provide cryptographic evidence that telemetry originates from a specific physical silicon or optical device via Physical Unclonable Functions (PUF), and thereby to make cloud VM emulation harder to pass off as hardware; elimination of emulation is not established [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #04, #08).
+2. **Analog-Layer Tamper & Spoofing Jig Detection**: Intended to evaluate phase-lagged cross-correlations across physical modalities—electrical power draw ($W$), thermal dissipation ($IR$), and ambient electromagnetic noise ($RF$)—to help reject synthetic waveform injectors; the correlation features, their null distributions, and their spoofing resistance are not yet calibrated [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01).
+3. **Speed-of-Light Spatial-Temporal Locking**: Intended to bound physical location and trajectory via nanosecond Round-Trip Time (RTT-ToF) and Channel State Information (CSI) multipath signatures online, or bounded inertial navigation offline; the offline drift bound and tamper-resistant time synchronization are unresolved, so the offline mode bounds movement plausibility rather than proving location [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #06, #07).
+4. **OS-Untrusted Direct Enclave Binding**: Specified to bypass host operating systems and hypervisors by routing raw Analog-to-Digital Converter (ADC) streams directly into a Trusted Execution Environment (TEE) or Hardware Security Module (HSM) [Defined as an architectural requirement] [Not implemented in this public specification].
+5. **Tiered Alibi Grading**: Assigns an assurance rank (`Tier 1` through `Tier 3`) by the packaging and sensor-integration criteria defined in `02_device_classes.en.md` [Defined criteria]; that meeting those criteria delivers the implied assurance level is not yet established, and the tier caps $\eta_{\text{tier}}$ are non-public [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01, #03).
 
 ### 1.2 Non-Goals (Structural Limitations)
 1. **No Semantic Truth Evaluation**: The protocol verifies that a physical sensor observed a specific physical signal at a given space-time coordinate. It makes no assertions regarding the ethical, scientific, or legal validity of the surrounding human activity.
@@ -39,38 +42,38 @@ This document defines the operational scope, system boundaries, five core defens
 
 ## 2. Five Defense Patches (`Patch-OE-01` – `05`)
 
-Adversarial red-teaming against multi-sensor edge architectures exposes five structural contradictions between privacy, analog bus security, battery budgets, sensor aging, and offline operation. The specification resolves these via five mandatory defense patches:
+Adversarial red-teaming against multi-sensor edge architectures exposes five structural contradictions between privacy, analog bus security, battery budgets, sensor aging, and offline operation. The specification proposes five defense patches intended to address these; whether they resolve the contradictions in practice is conditional on `../ISSUES.en.md` Issue #01–#10:
 
 ### Patch-OE-01: In-Enclave Correlation ZKP
-* **Vulnerability Addressed (Geolocation Side-Channel)**: Transmitting raw power waveforms, Electrical Network Frequency (ENF) fluctuations, or CSI multipath profiles to an external verifier leaks the physical geographic location and room geometry of the edge node, violating zero-knowledge privacy.
-* **Defense Mechanism**: Raw physical waveforms never leave the edge device. Instead, the verifier supplies a verification circuit binary into the node's TEE. The enclave computes the multi-modal phase correlation internally and emits only a **Zero-Knowledge Proof (ZKP)** attesting that correlation thresholds were met, alongside a valid PUF signature.
+* **Vulnerability Addressed (Geolocation Side-Channel)**: Transmitting raw power waveforms, Electrical Network Frequency (ENF) fluctuations, or CSI multipath profiles to an external verifier can leak the physical geographic location and room geometry of the edge node, undermining the privacy goal of this patch; the public specification does not establish "zero-knowledge privacy" for the receipt as a whole, because metadata (timestamps, device class/tier, RTT bounds, gate-component values) is still published and nullifier generation/rotation rules are not yet defined [Hypothesis] [Needs empirical validation].
+* **Defense Mechanism**: By design, raw physical waveforms do not leave the edge device. Instead, the verifier supplies a verification circuit binary into the node's TEE; the authenticity, measurement, and versioning of that circuit—and protection of the witness against a malicious circuit—are not yet defined in the public specification, so the privacy claim is conditional on that binding being specified [Not implemented]. The enclave is intended to compute the multi-modal phase correlation internally and emit only a **Zero-Knowledge Proof (ZKP)** attesting that correlation thresholds were met, alongside a valid PUF signature; feasibility within embedded power/latency budgets is unresolved [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #02).
 
 ### Patch-OE-02: Monolithic & Optical Binding
 * **Vulnerability Addressed (Man-in-the-Sensor-Wire)**: When external sensors communicate with a TEE over exposed PCB traces, an adversary can attach micro-probes to inject synthetic analog/digital waveforms while the TEE still generates a valid remote attestation.
-* **Defense Mechanism**: Any device utilizing exposed board-level sensor buses is strictly capped at `Tier 2` or lower. Achieving **`Tier 1 (Monolithic)`** requires co-packaging the sensor die (MEMS, photodiode, thermocouple) and the cryptographic enclave within a single resin-encapsulated **System-in-Package (SiP)** wrapped in a **Destructive Tamper Mesh**. Physical probing severs the mesh, immediately zeroizing the PUF root key.
+* **Defense Mechanism**: Any device utilizing exposed board-level sensor buses is strictly capped at `Tier 2` or lower. Achieving **`Tier 1 (Monolithic)`** requires co-packaging the sensor die (MEMS, photodiode, thermocouple) and the cryptographic enclave within a single resin-encapsulated **System-in-Package (SiP)** wrapped in a **Destructive Tamper Mesh**. Physical probing is designed to sever the mesh and zeroize the PUF root key; distinguishing probing from aging, thermal cycling, and vibration over a service lifetime without false zeroization is unresolved [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01, #03).
 
 ### Patch-OE-03: Energy-Budgeted Challenge Gating
 * **Vulnerability Addressed (Verification-Induced Battery/Thermal DoS)**: Flooding battery-powered wearables or energy-harvesting tags with dynamic cryptographic challenges depletes energy reserves or induces thermal runaway.
 * **Defense Mechanism**:
-  * **Active Nodes (`Class A / B / C`)**: Hardware-enforced energy and thermal caps ($E_{\text{budget}}$, $T_{\text{crit}}$) drop excess verification requests at the analog front-end before cryptographic execution.
-  * **Passive Nodes (`Class D`)**: Active on-chip challenges are prohibited. The interrogating reader emits a calibrated RF/optical pulse and measures non-linear harmonic and polarization distortions in the passive **backscatter** reflection (zero edge power consumption).
+  * **Active Nodes (`Class A / B / C`)**: Hardware-enforced energy and thermal caps ($E_{\text{budget}}$, $T_{\text{crit}}$) are intended to drop excess verification requests at the analog front-end before cryptographic execution [Defined gate] [Needs empirical validation].
+  * **Passive Nodes (`Class D`)**: Active on-chip challenges are prohibited. The interrogating reader emits a calibrated RF/optical pulse and measures non-linear harmonic and polarization distortions in the passive **backscatter** reflection (no active edge power consumption by design); separating the tag fingerprint from dynamic multipath clutter is unresolved [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #05).
 
 ### Patch-OE-04: Dual-Baseline Fuzzy Extractor
 * **Vulnerability Addressed (False-Positive Lockout from Aging/Temperature)**: Ambient temperature swings and multi-year silicon aging alter PUF responses and RF reflection baselines, risking permanent lockout of legitimate hardware.
-* **Defense Mechanism**: Combines a standard error-correcting **Fuzzy Extractor** with a **Dual-Baseline State Estimator** (Kalman-filtered drift tracking + factory-calibrated thermal compensation table). Gradual continuous drift is absorbed into the expected baseline $\hat{R}_i(T(t), \Delta t)$, whereas abrupt discontinuous impedance jumps ($\ge \theta_{\text{jump}}$) caused by physical tampering trigger immediate rejection.
+* **Defense Mechanism**: Combines a standard error-correcting **Fuzzy Extractor** with a **Dual-Baseline State Estimator** (Kalman-filtered drift tracking + factory-calibrated thermal compensation table). Gradual continuous drift is intended to be absorbed into the expected baseline $\hat{R}_i(T(t), \Delta t)$, whereas abrupt discontinuous impedance jumps ($\ge \theta_{\text{jump}}$) are intended to trigger rejection. The separation is a hypothesis: baseline-update bounds, update authority, and resistance to slow ("boiling-frog") tampering that mimics drift are not yet defined in the public specification, and factory calibration cost is unresolved [Hypothesis] [Not implemented] [Needs empirical validation] (`../ISSUES.en.md` Issue #04).
 
 ### Patch-OE-05: Dual-Mode Space-Time Anchor
 * **Vulnerability Addressed (RTT-ToF Failure in Disconnected Environments)**: Speed-of-light Round-Trip Time verification requires live bidirectional communication and fails in subterranean, disaster, or orbital environments.
-* **Defense Mechanism**: Spatial continuity switches deterministically between two orthogonal modes:
-  * **Online Mode (`Link = 1`)**: Real-time spatial locking via nanosecond RTT-ToF and CSI multipath similarity.
-  * **Offline Mode (`Link = 0`)**: Autonomous inertial dead-reckoning integrating 3-axis MEMS IMU trajectories bounded by environmental magnetic/barometric anomaly maps and local oscillator drift, reconciled upon reconnection.
+* **Defense Mechanism**: The mode-selection rule switches between two modes according to link state [Defined rule]; the spatial assurance each mode delivers is conditional as noted below:
+  * **Online Mode (`Link = 1`)**: Intended spatial bounding via nanosecond RTT-ToF and CSI multipath similarity; challenge freshness, responder processing-time bounds, and anchor identity are not yet fully specified, so this bounds distance to an anchor rather than proving location by itself [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #07).
+  * **Offline Mode (`Link = 0`)**: Autonomous inertial dead-reckoning integrating 3-axis MEMS IMU trajectories, intended to be bounded by environmental magnetic/barometric anomaly maps and local oscillator drift and reconciled upon reconnection; the achievable drift bound over long offline intervals is unresolved [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #06, #07).
 
 ---
 
 ## 3. Core Mathematical Formulations (Tier 1 Reference Skeleton)
 
 ### 3.1 Master Equation: Physical Origin Score ($O_{\text{phys}}$)
-For edge node $i$ at time $t$, the Physical Origin Score is defined as a strict multiplicative gate:
+For edge node $i$ at time $t$, the Physical Origin Score is defined as a multiplicative gate [Defined as a formula skeleton]. The factors' calibration, thresholds, and pass/fail criteria (including false-accept/false-reject targets) are not yet established, and the parameters in §4 are non-public, so a score value cannot yet be reproduced or interpreted as a calibrated assurance level from the public specification alone [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01, #04, #06):
 
 $$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{tier}}(i)$$
 
