@@ -13,7 +13,7 @@ This document defines the standardized data serialization format (**Unified Phys
 
 ## 1. Unified Physical Telemetry Receipt (JSON Schema v1.0)
 
-To prevent side-channel geolocation leaks (`Patch-OE-01`), raw analog waveforms ($W, IR, RF, \text{ENF}$) are stripped at the enclave boundary. Only cryptographically attested proofs, bounded spatial anchors, and the computed **Physical Origin Score** ($O_{\text{phys}}$) are serialized for downstream ingestion.
+With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), raw analog waveforms ($W, IR, RF, \text{ENF}$) are by design not serialized at the enclave boundary [Defined schema]. Attested proofs, bounded spatial anchors, and the computed **Physical Origin Score** ($O_{\text{phys}}$) are serialized for downstream ingestion, together with metadata—exact timestamps, device class/tier, `rtt_bound_ns`, and precise gate-component values—that may itself leak information. Location/payload privacy for the receipt as a whole is therefore not established [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #02).
 
 ### 1.1 JSON Schema Definition
 
@@ -61,7 +61,7 @@ To prevent side-channel geolocation leaks (`Patch-OE-01`), raw analog waveforms 
         },
         "ephemeral_nullifier": {
           "type": "string",
-          "description": "Zero-knowledge unlinkable device session identifier derived from Dual-Baseline PUF."
+          "description": "Device session identifier intended to be unlinkable and derived from Dual-Baseline PUF; unlinkability is not yet established, as generation and rotation rules are not defined in the public specification."
         }
       }
     },
@@ -175,7 +175,7 @@ To prevent side-channel geolocation leaks (`Patch-OE-01`), raw analog waveforms 
 
 ## 2. In-Enclave Correlation ZKP Interface (Patch-OE-01)
 
-To execute cross-modal verification without exposing raw physical signals to external verifiers, the enclave executes a zero-knowledge circuit structured around private witnesses and public commitments:
+The interface below is specified with the intention of executing cross-modal verification without exposing raw physical signals to external verifiers [Defined interface]. Whether the enclave can execute the zero-knowledge circuit within embedded power/latency budgets is unresolved [Hypothesis] [Not implemented] [Needs empirical validation] (`../ISSUES.en.md` Issue #02). The circuit is structured around private witnesses and public commitments:
 
 ### 2.1 Private Witnesses (Strictly Confined Inside TEE)
 * Raw time-series analog buffers: Power draw $W(t)$, thermal flux $IR(t)$, ambient electromagnetic spectrum $RF(t)$, and local Electrical Network Frequency $\text{ENF}_{\text{local}}(t)$.
@@ -204,4 +204,4 @@ When an edge node (`Class B` or `Class C`) operates without network connectivity
 
 1. **Pre-Disconnect Anchor ($t_1$)**: The node seals its last verified online spatial coordinate $\mathbf{x}(t_1)$ and timestamp inside the TEE hash chain.
 2. **Offline Hash-Chained Accumulation**: During $[t_1, t_2]$, each telemetry receipt commits to the previous receipt hash ($H_k = \text{SHA3-256}(H_{k-1} \parallel \text{Receipt}_k)$) while integrating calibrated 3-axis MEMS inertial measurements ($\mathbf{a}_{\text{IMU}}$) bounded by geomagnetic/barometric reference profiles.
-3. **Reconnection Audit ($t_2$)**: Upon re-establishing connectivity, the node submits the chained batch along with a fresh online RTT-ToF/CSI measurement $\mathbf{x}_{\text{re}}(t_2)$. The verifier validates that the spatial displacement $\|\mathbf{x}_{\text{re}}(t_2) - \mathbf{x}(t_1)\|$ obeys both the accumulated inertial integral (within drift tolerance $\sigma_{\text{drift}}$) and the physical kinematic velocity limit $v_{\text{max}}$ of the device class. Any teleportation or impossible velocity collapses $\mathcal{S}_{\text{space}}$ to zero across the entire offline batch.
+3. **Reconnection Audit ($t_2$)**: Upon re-establishing connectivity, the node submits the chained batch along with a fresh online RTT-ToF/CSI measurement $\mathbf{x}_{\text{re}}(t_2)$. The verifier validates that the spatial displacement $\|\mathbf{x}_{\text{re}}(t_2) - \mathbf{x}(t_1)\|$ obeys both the accumulated inertial integral (within drift tolerance $\sigma_{\text{drift}}$) and the physical kinematic velocity limit $v_{\text{max}}$ of the device class. Under the defined rule, a detected teleportation or impossible velocity collapses $\mathcal{S}_{\text{space}}$ to zero across the entire offline batch [Defined rule]; detection power is conditional on the unresolved offline drift bound and tamper-resistant time synchronization, so a passing batch bounds movement plausibility rather than proving the offline trajectory [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #06, #07).

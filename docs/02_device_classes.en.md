@@ -7,7 +7,7 @@
 > **License**: MIT License
 > **Engineering Note**: AI-Assisted Structural Engineering
 
-This document defines the hardware classification taxonomy (**Device Classes A through D**) and the deterministic certification hierarchy (**Assurance Tiers 1 through 3**) for edge devices implementing **Physical Oracle & Edge Spec**.
+This document defines the hardware classification taxonomy (**Device Classes A through D**) and the certification-criteria hierarchy (**Assurance Tiers 1 through 3**) [Defined criteria]. That hardware meeting a tier's criteria delivers the implied assurance level is not yet established [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01–#05, #10) for edge devices implementing **Physical Oracle & Edge Spec**.
 
 ---
 
@@ -21,13 +21,13 @@ Because edge nodes vary by orders of magnitude in power budgets, thermal mass, a
   * **Proof of Thermal Dissipation (PoTD)**: Continuous phase-lagged cross-correlation between compute power draw ($W$), chassis thermal dissipation ($IR$), and ambient electromagnetic emissions ($RF$).
   * **Silicon / Optical PUF**: High-entropy SRAM/arbiter PUFs or optical scattering cavities.
   * **Spatial Anchor**: Nanosecond Round-Trip Time (RTT-ToF) and Channel State Information (CSI).
-* **Legacy Retrofit Profile**: For brownfield industrial equipment lacking native SiP integration, external non-contact Current Transformers (CT clamps) and piezo-acoustic vibration sensors provide secondary cross-validation.
+* **Legacy Retrofit Profile**: For brownfield industrial equipment lacking native SiP integration, external non-contact Current Transformers (CT clamps) and piezo-acoustic vibration sensors are intended to provide secondary cross-validation [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #10).
 * **Maximum Assurance Tier**: **`Tier 1 (Monolithic)`** (or `Tier 2` for brownfield retrofit adapters).
 
 ### 1.2 Class B: Mobility, Autonomous & Transit Nodes
 * **Physical Profile**: Autonomous ground/aerial vehicles, logistics telematics units, onboard diagnostic (OBD-II) interfaces, and mobile sensor relays.
 * **Primary Entropy Anchors**:
-  * **Dual-Mode Space-Time Anchor (`Patch-OE-05`)**: Seamless transition between live cellular/satellite RTT-ToF + CSI and offline 3-axis MEMS inertial dead-reckoning (IMU) fused with geomagnetic/barometric anomaly maps.
+  * **Dual-Mode Space-Time Anchor (`Patch-OE-05`)**: Intended transition between live cellular/satellite RTT-ToF + CSI and offline 3-axis MEMS inertial dead-reckoning (IMU) fused with geomagnetic/barometric anomaly maps [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #06, #07).
   * **Natural Clock Synchronization**: Electrical Network Frequency (ENF) phase tracking (where grid-coupled) or chip-scale oscillator drift bounding.
   * **Direct Enclave Bus**: Hardware-isolated CAN/OBD-II transceiver routed directly into a Trusted Execution Environment (TEE).
 * **Maximum Assurance Tier**: **`Tier 1 (Monolithic)`** (integrated SiP) or **`Tier 2 (Enclave-Bound)`** (plug-in diagnostic modules).
@@ -37,7 +37,7 @@ Because edge nodes vary by orders of magnitude in power budgets, thermal mass, a
 * **Primary Entropy Anchors**:
   * **Thermally Compensated PUF (`Patch-OE-04`)**: Compensates for skin-contact thermal gradients ($32^\circ\text{C}–40^\circ\text{C}$) via factory-calibrated drift curves.
   * **Liveness & Contact Impedance**: Multi-spectral optical photoplethysmography (PPG) combined with skin-electrode bio-impedance phase correlation.
-  * **Strict Energy Gating (`Patch-OE-03`)**: Hardware-enforced milliwatt energy caps ($E_{\text{budget}}$) preventing verification-induced battery drain or thermal discomfort.
+  * **Strict Energy Gating (`Patch-OE-03`)**: Hardware-enforced milliwatt energy caps ($E_{\text{budget}}$) intended to prevent verification-induced battery drain or thermal discomfort [Hypothesis] [Needs empirical validation].
 * **Maximum Assurance Tier**: **`Tier 2 (Enclave-Bound)`** (or `Tier 1` if sensor die and enclave share a monolithic SiP).
 
 ### 1.4 Class D: Passive & Battery-Free Tags / Physical Seals
@@ -59,8 +59,10 @@ The **Assurance Tier** determines the upper bound $\eta_{\text{tier}}(i)$ applie
 | **Tamper Defense** | **Destructive Tamper Mesh** with instantaneous key zeroization | Tamper-evident enclosure + discontinuous impedance jump detection | Irreversible physical trace break (altering backscatter) |
 | **Cross-Modal Entanglement** | Full 4D correlation ($W \times IR \times RF \times \text{Clock}$) inside TEE | Dual-modal correlation (e.g., Power $\times$ Clock or Contact $\times$ Optical) | None (single physical scattering signature) |
 | **ZKP Privacy Proof** | Mandatory **In-Enclave Correlation ZKP** (`Patch-OE-01`) | Lightweight ZKP or blinded enclave signature | Reader-side ZKP attestation |
-| **Assurance Cap $\eta_{\text{tier}}$** | $\eta_{\text{tier}} = 1.0$ **(Full Uncapped)** | $\eta_{\text{tier}} = w_2 < 1.0$ ([Foundry Core]) | $\eta_{\text{tier}} = w_3 < w_2$ ([Foundry Core]) |
+| **Assurance Cap $\eta_{\text{tier}}$** | $\eta_{\text{tier}} = 1.0$ **(Defined cap value; not a measured assurance level)** | $\eta_{\text{tier}} = w_2 < 1.0$ ([Foundry Core]) | $\eta_{\text{tier}} = w_3 < w_2$ ([Foundry Core]) |
 | **Root Certification** | Certified against `[Foundry Core]` Root CA | Vendor HSM certificate + protocol attestation | Reader-verified PUF challenge-response |
+
+*Note: The table states requirements [Defined]. Feasibility and assurance delivered— in-enclave ZKP within embedded budgets (`../ISSUES.en.md` Issue #02), tamper-mesh lifetime without false zeroization (Issue #03), thermal crosstalk inside the SiP (Issue #01), and passive backscatter separation (Issue #05)—remain [Hypothesis] [Needs empirical validation].*
 
 ---
 
@@ -69,8 +71,8 @@ The **Assurance Tier** determines the upper bound $\eta_{\text{tier}}(i)$ applie
 Existing industrial machinery, vehicles, and infrastructure rarely possess native `Tier 1` monolithic silicon. To enable incremental adoption without hardware replacement, **Physical Oracle & Edge Spec** defines a **Retrofit Oracle Profile**:
 
 1. **External Non-Contact Observation**: Instead of trusting unauthenticated legacy analog wires (e.g., 4–20 mA loops or raw RS-485), a `Tier 2` Retrofit Oracle clamps externally onto power mains (Non-Intrusive Load Monitoring / current waveform) and chassis surfaces (piezo-acoustic vibration & thermal flux).
-2. **Physical Cross-Validation**: The oracle verifies that claimed digital telemetry from the legacy bus correlates physically with the machine's actual electromagnetic load and acoustic harmonics.
-3. **Score Ceiling**: Retrofit Oracles are capped at **`Tier 2 (Enclave-Bound)`** unless the entire sensing and enclave assembly is hermetically potted inside a tamper-meshed module.
+2. **Physical Cross-Validation**: The oracle is intended to check whether claimed digital telemetry from the legacy bus correlates physically with the machine's actual electromagnetic load and acoustic harmonics [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #10).
+3. **Score Ceiling**: Retrofit Oracles are capped at **`Tier 2 (Enclave-Bound)`** unless the entire sensing and enclave assembly is hermetically potted inside a tamper-meshed module. How a potted retrofit assembly relates to the Tier 1 single-SiP / zero-exposed-trace criteria above is not yet reconciled in the public specification and must not be read as an established Tier 1 path [Hypothesis].
 
 ---
 
