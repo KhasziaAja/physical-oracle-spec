@@ -3,7 +3,7 @@
 *English Version: [01_architecture.en.md](./01_architecture.en.md)*
 
 > **Document ID**: POES-SPEC-01  
-> **Status**: RFC Draft v1.0 (Public Tier 1 Specification)  
+> **Status**: RFC Draft v1.0 (Public Specification)  
 > **License**: MIT License  
 > **Engineering Note**: AI-Assisted Structural Engineering
 
@@ -21,22 +21,22 @@
 2. **アナログ層の改ざんおよび偽装治具検知（Analog-Layer Tamper & Spoofing Jig Detection）**: 消費電力（$W$）、熱散逸（$IR$）、および環境電磁ノイズ（$RF$）といった直交する物理モダリティ間の位相遅延交差相関を評価し、擬似波形注入器の拒絶を支援することを意図する。相関特徴量、その帰無分布、偽装耐性は未較正である [仮説] [要実証]（`../ISSUES.ja.md` Issue #01）。
 3. **光速限界に基づく時空間ロック（Speed-of-Light Spatial-Temporal Locking）**: オンライン時はナノ秒単位の往復遅延時間（RTT-ToF）および電波マルチパス空間指紋（CSI）により、オフライン時はドリフト境界付きの慣性航法により、物理的な位置および移動軌跡を境界付けることを意図する。オフライン時のドリフト境界と改ざん耐性のある時刻同期は未解決であり、オフライン方式は場所の証明ではなく移動の尤もらしさの上限を与えるものにとどまる [仮説] [要実証]（`../ISSUES.ja.md` Issue #06、#07）。
 4. **OS非信頼前提のエンクレーブ直結バインディング（OS-Untrusted Direct Enclave Binding）**: ホストOSやハイパーバイザーを信頼せず、A/D変換器（ADC）からの生波形ストリームをハードウェア隔離実行環境（TEE）またはハードウェアセキュリティモジュール（HSM）へ直接引き込む。
-5. **段階的物理アリバイ格付け（Tiered Alibi Grading）**: ハードウェアの物理的封止およびセンサー統合の深度に基づき、`02_device_classes.ja.md` で定義された封止・統合基準により物理保証ランク（`Tier 1` 〜 `Tier 3`）を付与する [定義済み（基準）]。ただし、その基準を満たすことが含意される保証水準を実際に与えるかは未確立であり、ランク係数 $\eta_{\text{tier}}$ は非公開である [仮説] [要実証]（`../ISSUES.ja.md` Issue #01、#03）。
+5. **段階的物理アリバイ格付け（Assurance-Level Alibi Grading）**: ハードウェアの物理的封止およびセンサー統合の深度に基づき、`02_device_classes.ja.md` で定義された封止・統合基準により物理保証ランク（`Assurance Level A` 〜 `Assurance Level C`）を付与する [定義済み（基準）]。ただし、その基準を満たすことが含意される保証水準を実際に与えるかは未確立であり、ランク係数 $\eta_{\text{assurance}}$ は非公開である [仮説] [要実証]（`../ISSUES.ja.md` Issue #01、#03）。
 
 ### 1.2 非目標（構造的限界）
 
 1. **意味論的真偽の評価は行わない**: 本プロトコルは、物理センサーが特定の時空間座標において特定の物理信号を観測した事実を検証する。その周囲で行われた人間活動の道徳的・科学的・法的正当性については一切の主張を行わない。
 2. **大規模な現実環境の物理的偽装（実物粉飾）に対する無敵性の否定**: 攻撃者が改ざんされていないセンサーの周囲に実物大の複製環境を構築した場合（例：人工の恒温槽内にセンサーを隔離する等）、ハードウェアはその偽装された物理的現実を忠実に報告する。
 3. **主観的または非デジタル化テレメトリの対象外**: 人間による定性的な報告や、再現不可能な非物理的事象はプロトコル境界の外側に位置する。
-4. **使い捨て無電源タグへの完全熱力学監査の非適用**: 低コストな無電源タグ（`Class D`）はオンチップでの熱・RF交差相関を維持できないため、リーダー側の後方散乱（Backscatter）計測（`Tier 3`）のみに依拠する。
+4. **使い捨て無電源タグへの完全熱力学監査の非適用**: 低コストな無電源タグ（`Class D`）はオンチップでの熱・RF交差相関を維持できないため、リーダー側の後方散乱（Backscatter）計測（`Assurance Level C`）のみに依拠する。
 
 ### 1.3 4つのシステム境界（責任分界点とI/Oインターフェース）
 
 | 境界の名称 | プロトコル内部の責任領域 | プロトコル外部（責任外） | 標準インターフェース |
 | :--- | :--- | :--- | :--- |
 | **1. アナログ・デジタル境界** | ADCからTEEへの直接署名、およびエンクレーブ内部での異種物理位相相関の計算。 | センサー素子自体の物理的破壊、筐体外部における大規模な現実環境のすり替え。 | Direct Enclave Bus（隔離されたSPI/I2C または単一SiP） |
-| **2. ベンダー・仕様境界** | PUFチャレンジ・レスポンススキーマ、エントロピー要件、および `Tier 1–3` 認定基準。 | 半導体製造プロセス、放熱ヒートシンク設計、工場出荷時のプロビジョニング運用。 | Device Attestation Profile（`Class A–D`） |
-| **3. 1階（公開）・2階（秘匿）境界** | **Tier 1（公開）**: テレメトリJSONスキーマ、ZKP回路インターフェース、ToF/CSI計測手順。 | **Tier 2（秘匿）**: 固有の位相遅延定数（$\tau^*$）、感度重み、異常検知閾値。 | Oracle Verification API（ブラックボックス・スコア評価） |
+| **2. ベンダー・仕様境界** | PUFチャレンジ・レスポンススキーマ、エントロピー要件、および `Assurance Level A–C` 認定基準。 | 半導体製造プロセス、放熱ヒートシンク設計、工場出荷時のプロビジョニング運用。 | Device Attestation Profile（`Class A–D`） |
+| **3. 1階（公開）・2階（秘匿）境界** | **Public（公開）**: テレメトリJSONスキーマ、ZKP回路インターフェース、ToF/CSI計測手順。 | **Assurance Level B（秘匿）**: 固有の位相遅延定数（$\tau^*$）、感度重み、異常検知閾値。 | Oracle Verification API（ブラックボックス・スコア評価） |
 | **4. エッジ・上位レイヤー境界** | 署名済みテレメトリレシートおよび **物理実存スコア**（$O_{\text{phys}}$）の発行。 | ドメイン因果監査、金融・保険数理プライシング、AI学習パイプラインへの投入。 | Unified Physical Telemetry Schema（JSON / Protobuf） |
 
 ---
@@ -53,7 +53,7 @@
 ### Patch-OE-02: Monolithic & Optical Binding（センサー・ダイ直結型ハードウェア封印）
 
 * **解決する脆弱性（センサー配線への中間者攻撃 / Man-in-the-Sensor-Wire）**: 外部センサーが基板上の露出した配線（PCBトレース）を介してTEEと通信する場合、攻撃者はマイクロプローブを接続して合成アナログ／デジタル波形を注入でき、TEEは依然として正当なリモートアテステーションを発行してしまう。
-* **防衛メカニズム**: 露出した基板レベルのセンサーバスを使用するデバイスは、厳格に `Tier 2` 以下に制限される。最高ランクである **`Tier 1 (Monolithic)`** を達成するには、センサーダイ（MEMS、フォトダイオード、熱電対）と暗号化エンクレーブを、**不可逆破壊型タンパーメッシュ（Destructive Tamper Mesh）**で包まれた単一の樹脂封止 **System-in-Package（SiP）** 内に統合・共封止することが必須となる。物理的なプローブ刺入はメッシュを断線させ、PUFルート鍵をゼロ消去するよう設計されている。ただし、運用寿命にわたり経年劣化・熱サイクル・振動とプローブ刺入を誤爆なく識別できるかは未解決である [仮説] [要実証]（`../ISSUES.ja.md` Issue #01、#03）。
+* **防衛メカニズム**: 露出した基板レベルのセンサーバスを使用するデバイスは、厳格に `Assurance Level B` 以下に制限される。最高ランクである **`Assurance Level A (Monolithic)`** を達成するには、センサーダイ（MEMS、フォトダイオード、熱電対）と暗号化エンクレーブを、**不可逆破壊型タンパーメッシュ（Destructive Tamper Mesh）**で包まれた単一の樹脂封止 **System-in-Package（SiP）** 内に統合・共封止することが必須となる。物理的なプローブ刺入はメッシュを断線させ、PUFルート鍵をゼロ消去するよう設計されている。ただし、運用寿命にわたり経年劣化・熱サイクル・振動とプローブ刺入を誤爆なく識別できるかは未解決である [仮説] [要実証]（`../ISSUES.ja.md` Issue #01、#03）。
 
 ### Patch-OE-03: Energy-Budgeted Challenge Gating（エネルギー予算連動型・非対称チャレンジ制御）
 
@@ -76,13 +76,13 @@
 
 ---
 
-## 3. コア数理定式化（Tier 1 参照骨格）
+## 3. コア数理定式化（Assurance Level A 参照骨格）
 
 ### 3.1 主方程式：物理実存スコア（$O_{\text{phys}}$）
 
 エッジノード $i$ の時刻 $t$ における物理実存スコアは、乗算ゲートとして定義される [定義済み（式の骨格として）]。各因子の較正・閾値・合否基準（誤受入／誤拒絶の目標を含む）は未確立であり、§4 のパラメータは非公開のため、スコア値は現時点で公開仕様だけからは再現できず、較正済みの保証水準として解釈もできない [仮説] [要実証]（`../ISSUES.ja.md` Issue #01、#04、#06）。
 
-$$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{tier}}(i)$$
+$$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{assurance}}(i)$$
 
 ### 3.2 熱力学・エネルギー予算ゲート（`Patch-OE-03`）
 
@@ -114,7 +114,7 @@ $$\mathcal{S}_{\text{space}}(i, t) = \begin{cases} \exp\left( -\beta_{\text{tof}
 
 | パラメータ / コンポーネント | 可視性 | ガバナンス配置 |
 | :--- | :--- | :--- |
-| $O_{\text{phys}}$ の乗算構造および `Patch-OE-01`–`05` の論理 | **公開 (MIT)** | Tier 1 公開仕様（本ドキュメント） |
+| $O_{\text{phys}}$ の乗算構造および `Patch-OE-01`–`05` の論理 | **公開 (MIT)** | Assurance Level A 公開仕様（本ドキュメント） |
 | 固有物理伝播遅延定数 $\tau_{XY}^*$ および許容幅 | **非公開** | `[Foundry Core / Proprietary Calibration]` |
 | 感度指数 $\alpha_{\text{puf}}, \beta_{\text{tof}}$ およびモダリティ重み $w_{XY}$ | **非公開** | `[Foundry Core / Proprietary Calibration]` |
-| 不連続ジャンプ閾値 $\theta_{\text{jump}}$ およびランク上限係数 $\eta_{\text{tier}}$ | **非公開** | `[Foundry Core / Proprietary Calibration]` |
+| 不連続ジャンプ閾値 $\theta_{\text{jump}}$ およびランク上限係数 $\eta_{\text{assurance}}$ | **非公開** | `[Foundry Core / Proprietary Calibration]` |
