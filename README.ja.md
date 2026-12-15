@@ -2,7 +2,7 @@
 
 *English Version: [README.md](./README.md)*
 
-> **Status**: RFC Draft v1.0 (Public Tier 1 Specification)  
+> **Status**: RFC Draft v1.0 (Public Specification)  
 > **License**: MIT License  
 > **Engineering Note**: AI-Assisted Structural Engineering
 
@@ -60,39 +60,39 @@
 
 ### コア・アーキテクチャ機構
 * **In-Enclave Correlation ZKP (`Patch-OE-01`)**: 設計上、電力・熱・環境電磁波の生波形は外部へ送信せず、サイドチャネルによる物理位置の逆算リスクの低減を意図する。ただし、レシートのメタデータ（タイムスタンプ、端末クラス／保証ランク、RTT境界、ゲート構成値）は公開されるため、これだけで位置プライバシーが保証されるわけではない。異種物理モダリティ間の位相相関はハードウェア隔離空間（TEE）の内部だけで計算し、物理閾値を満たしたことを示すゼロ知識証明（ZKP）のみを出力することを目指す [仮説] [未実装] [要実証]（`ISSUES.ja.md` Issue #02）。
-* **Monolithic & Optical Binding (`Patch-OE-02`)**: 最高ランクの保証（Tier 1）を要求するノードは、センサー素子と暗号化エンクレーブが単一の System-in-Package（SiP）内に封止され、物理的なプローブ刺入を検知して鍵を消去するよう設計された不可逆破壊型タンパーメッシュ [仮説] [要実証]（`ISSUES.ja.md` Issue #01、#03）（Destructive Tamper Mesh）で覆われていることを必須とする。
+* **Monolithic & Optical Binding (`Patch-OE-02`)**: 最高ランクの保証（Assurance Level A）を要求するノードは、センサー素子と暗号化エンクレーブが単一の System-in-Package（SiP）内に封止され、物理的なプローブ刺入を検知して鍵を消去するよう設計された不可逆破壊型タンパーメッシュ [仮説] [要実証]（`ISSUES.ja.md` Issue #01、#03）（Destructive Tamper Mesh）で覆われていることを必須とする。
 * **Energy-Budgeted Challenge Gating (`Patch-OE-03`)**: ハードウェア強制型のエネルギー予算上限（Thermal/Power Cap）および無電源タグ向けの受動的光学・RF後方散乱（Backscatter）計測により、検証リクエストの連発によるバッテリー枯渇・熱暴走攻撃（DoS）からエッジ端末を保護することを意図する [仮説] [要実証]（受動後方散乱については `ISSUES.ja.md` Issue #05）。
 * **Dual-Baseline Fuzzy Extractor (`Patch-OE-04`)**: 工場出荷時にキャリブレーションされた温度補償プロファイルを用いることで、緩やかな環境ドリフト（気温変化や半導体の経年劣化）と、不連続な物理的改ざん（プローブ接続やチップ移植）の分離を意図する。ただし、その分離が量産条件で成立するか、および較正コストは未解決である [仮説] [要実証]（`ISSUES.ja.md` Issue #04）。
 * **Dual-Mode Space-Time Anchor (`Patch-OE-05`)**: オンライン時は光速限界に基づく往復遅延時間（RTT-ToF）および電波マルチパス空間指紋（CSI）によって時空間連続性を境界付けることを意図し、通信断絶時はドリフト境界付きの慣性航法（IMU）と環境磁気・気圧指紋の融合アンカーへフォールバックする。ただし、オフライン時の境界付けと改ざん耐性のある時刻同期は未解決であり、現時点では場所の証明にはならない [仮説] [要実証]（`ISSUES.ja.md` Issue #06、#07）。
 
 ---
 
-## 3. コア数理モデル（Tier 1 参照骨格）
+## 3. コア数理モデル（Assurance Level A 参照骨格）
 
 エッジノード $i$ の時刻 $t$ における **物理実存スコア（Physical Origin Score）**$O_{\text{phys}}(i, t)$ は、5つの物理次元にわたる乗算ゲートとして定式化される [定義済み（式の骨格として）]。式の上では、いずれかの因子がゼロになればスコア全体がゼロになる。ただし、各因子が名指す物理的性質を実際に測れているか、およびその閾値は未確立である [仮説] [要実証]（`ISSUES.ja.md` Issue #01、#04、#06）。下記の較正パラメータが非公開であるため、第三者は現時点で公開仕様だけからスコアを再現・検証できない。
 
-$$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{tier}}(i)$$
+$$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{assurance}}(i)$$
 
 * $G_{\text{env}}(i, t) \in \{0, 1\}$: **熱力学・エネルギー予算ゲート（Thermodynamic Energy-Budget Gate）**。検証処理の消費電力上限およびダイ温度の熱絶縁境界を強制する。
 * $\mathcal{K}_{\text{PUF}}(i, t) \in [0, 1]$: **温度補償付きPUF一致度（Temperature-Compensated PUF Consistency）**。熱ドリフト曲線に対する補正済みハミング距離を評価しつつ、不連続なインピーダンス跳躍を遮断する。
 * $\mathcal{C}_{\text{modal}}(i, t) \in [0, 1]$: **隔離空間内・異種物理交差相関（In-Enclave Cross-Modal Entanglement）**。複数の物理モダリティ間の位相遅延相関（例：演算消費電力 $W$ と筐体熱拡散遅延 $IR$ の固有物理ラグ $\tau_{W,IR}^* > 0$）を計測する。
 * $\mathcal{S}_{\text{space}}(i, t) \in [0, 1]$: **空間・時間連続性スコア（Space-Time Continuity Score）**。オンライン時は光速RTT境界とCSIマルチパス類似度を、オフライン時は境界付き慣性軌跡の整合性を評価する。
-* $\eta_{\text{tier}}(i) \in (0, 1]$: **物理保証ランク係数（Assurance Tier Cap）**。ハードウェア封止の堅牢性（`Tier 1: Monolithic = 1.0`, `Tier 2: Enclave-Bound`, `Tier 3: Edge Lite`）によって決定される上限キャップ。
+* $\eta_{\text{assurance}}(i) \in (0, 1]$: **物理保証ランク係数（Assurance Level Cap）**。ハードウェア封止の堅牢性（`Assurance Level A: Monolithic = 1.0`, `Assurance Level B: Enclave-Bound`, `Assurance Level C: Edge Lite`）によって決定される上限キャップ。
 
-*(注：具体的な固有物理遅延定数 $\tau_{XY}^*$、感度パラメータ $\alpha_{\text{puf}}, \beta_{\text{tof}}$、モダリティ重み $w_{XY}$、ジャンプ検知閾値 $\theta_{\text{jump}}$、および下位ランク係数 $\eta_{\text{tier}}$ は、偽装治具のチューニングを防止するため `[Foundry Core / Proprietary Calibration]` 内に秘匿・隔離される。)*
+*(注：具体的な固有物理遅延定数 $\tau_{XY}^*$、感度パラメータ $\alpha_{\text{puf}}, \beta_{\text{tof}}$、モダリティ重み $w_{XY}$、ジャンプ検知閾値 $\theta_{\text{jump}}$、および下位ランク係数 $\eta_{\text{assurance}}$ は、偽装治具のチューニングを防止するため `[Foundry Core / Proprietary Calibration]` 内に秘匿・隔離される。)*
 
 ---
 
-## 4. エッジ端末分類（Device Classes）と物理保証ランク（Assurance Tiers）
+## 4. エッジ端末分類（Device Classes）と物理保証ランク（Assurance Levels）
 
 産業機器、移動体、生体計測、および無電源アセットなど多様なハードウェア制約に対応するため、本仕様は4つの端末クラスと3段階の保証ランクを定義する。
 
 | 端末クラス | 物理プロファイルと対象例 | 主要エントロピー・アンカー | 最大保証ランク |
 | :--- | :--- | :--- | :--- |
-| **Class A (Compute)**| 高出力演算ノード、エッジサーバー、産業用コントローラ | PoTD ($W \times IR \times RF$)、シリコン／光学PUF、RTT-ToF | **Tier 1 (Monolithic)**|
-| **Class B (Mobility)**| 自律移動体、ドローン、テレメトリゲートウェイ、車両OBD-II端末 | 二系統 RTT-ToF / 慣性航法IMU、ENF電源周波数同期、TEE | **Tier 1 / Tier 2**|
-| **Class C (Biometric)** | ウェアラブル生体モニター、臨床・個人用エッジセンサー | 温度補償付きPUF、接触インピーダンス、エネルギー制限ZKP | **Tier 2 (Enclave-Bound) / Tier 1 (SiP)** |
-| **Class D (Passive Tag)**| 無電源NFC/RFIDタグ、物理アクセス鍵、改ざん防止シール | 光学／RF-PUF後方散乱歪み、不可逆破壊型タンパーメッシュ | **Tier 3 (Edge Lite)**|
+| **Class A (Compute)**| 高出力演算ノード、エッジサーバー、産業用コントローラ | PoTD ($W \times IR \times RF$)、シリコン／光学PUF、RTT-ToF | **Assurance Level A (Monolithic)**|
+| **Class B (Mobility)**| 自律移動体、ドローン、テレメトリゲートウェイ、車両OBD-II端末 | 二系統 RTT-ToF / 慣性航法IMU、ENF電源周波数同期、TEE | **Assurance Level A / Assurance Level B**|
+| **Class C (Biometric)** | ウェアラブル生体モニター、臨床・個人用エッジセンサー | 温度補償付きPUF、接触インピーダンス、エネルギー制限ZKP | **Assurance Level B (Enclave-Bound) / Assurance Level A (SiP)** |
+| **Class D (Passive Tag)**| 無電源NFC/RFIDタグ、物理アクセス鍵、改ざん防止シール | 光学／RF-PUF後方散乱歪み、不可逆破壊型タンパーメッシュ | **Assurance Level C (Edge Lite)**|
 
 ---
 
@@ -106,21 +106,21 @@ $$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i,
 ### 非目標（構造的限界）
 * **意味論的真偽の評価は行わない**: 本プロトコルは「特定の時刻・場所でセンサーが物理信号を観測した事実」を検証するものであり、その周囲で行われた人間活動の道徳的・科学的・法的正当性は評価しない。
 * **大規模な現実環境の物理的偽装（実物粉飾）の完全遮断**: 攻撃者が改ざんされていないセンサーの周囲に実物大の擬似環境を構築した場合（例：恒温槽内にセンサーを設置する等）、センサーはその偽装された物理的現実をありのまま報告する。
-* **使い捨て無電源タグへの完全PoTDの強制**: 低コストな無電源タグ（`Class D`）は、オンチップでの熱・RF交差相関ではなく、リーダー側の後方散乱計測（`Tier 3`）に依拠する。
+* **使い捨て無電源タグへの完全PoTDの強制**: 低コストな無電源タグ（`Class D`）は、オンチップでの熱・RF交差相関ではなく、リーダー側の後方散乱計測（`Assurance Level C`）に依拠する。
 
 ---
 
 ## 6. リポジトリ構成（二層アーキテクチャ）
 
-* **Tier 1 — 公開プロトコル仕様（本リポジトリ / MIT License）**:
+* **Public — 公開プロトコル仕様（本リポジトリ / MIT License）**:
   * [`README.md`](./README.md) / [`README.ja.md`](./README.ja.md): 設計哲学、5つの防衛パッチ、数理骨格、および運用境界。
   * [`docs/01_architecture.en.md`](./docs/01_architecture.en.md) / [`docs/01_architecture.ja.md`](./docs/01_architecture.ja.md): 機能・非目標・4つの境界面の詳細、および `Patch-OE-01` 〜 `05` の数理定式化。
-  * [`docs/02_device_classes.en.md`](./docs/02_device_classes.en.md) / [`docs/02_device_classes.ja.md`](./docs/02_device_classes.ja.md): `Class A–D` のハードウェア仕様および `Tier 1–3` の認定要件。
+  * [`docs/02_device_classes.en.md`](./docs/02_device_classes.en.md) / [`docs/02_device_classes.ja.md`](./docs/02_device_classes.ja.md): `Class A–D` のハードウェア仕様および `Assurance Level A–C` の認定要件。
   * [`docs/03_schema_protocol.en.md`](./docs/03_schema_protocol.en.md) / [`docs/03_schema_protocol.ja.md`](./docs/03_schema_protocol.ja.md): 統一物理テレメトリJSONスキーマ、Enclave内ZKP入出力、およびオフラインバッチ照合プロトコル。
   * [`ISSUES.en.md`](./ISSUES.en.md) / [`ISSUES.ja.md`](./ISSUES.ja.md): 半導体、暗号学、信号処理、サプライチェーン領域の未解決課題（`Issue #01` – `#10`）。
   * [`SECURITY.en.md`](./SECURITY.en.md) / [`SECURITY.ja.md`](./SECURITY.ja.md): 脆弱性報告ポリシーおよび機関向けハードウェア認定窓口。
-* **Tier 2 — Foundry Core（非公開 / 機関限定アクセス）**:
-  * 固有の交差相関ラグ定数、熱ドリフトキャリブレーション曲線、および Tier 1 ハードウェアルート・オブ・トラスト認証局。
+* **Foundry Core（非公開 / 機関限定アクセス）**:
+  * 固有の交差相関ラグ定数、熱ドリフトキャリブレーション曲線、および Assurance Level A ハードウェアルート・オブ・トラスト認証局。
 
 ---
 
@@ -128,7 +128,7 @@ $$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i,
 
 軽量エンクレーブZKP回路、物理情報に基づく熱ドリフト推定モデル、およびレガシー設備向け非接触後付け検証プロファイルに関する Pull Request を歓迎する。現在進行中の研究課題については [`ISSUES.ja.md`](./ISSUES.ja.md) を参照のこと。
 
-ハードウェアベンダー認定、Tier 1 ルート鍵のプロビジョニング、または機関統合に関する問い合わせについては、[`SECURITY.ja.md`](./SECURITY.ja.md) を参照のこと。
+ハードウェアベンダー認定、Assurance Level A ルート鍵のプロビジョニング、または機関統合に関する問い合わせについては、[`SECURITY.ja.md`](./SECURITY.ja.md) を参照のこと。
 
 ---
 

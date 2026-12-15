@@ -2,7 +2,7 @@
 
 *日本語版: [README.ja.md](./README.ja.md)*
 
-> **Status**: RFC Draft v1.0 (Public Tier 1 Specification)  
+> **Status**: RFC Draft v1.0 (Public Specification)  
 > **License**: MIT License  
 > **Engineering Note**: AI-Assisted Structural Engineering
 
@@ -67,32 +67,32 @@ To address—without yet eliminating—structural contradictions between hardwar
 
 ---
 
-## 3. Core Mathematical Model (Tier 1 Reference Skeleton)
+## 3. Core Mathematical Model (Public Reference Skeleton)
 
 The **Physical Origin Score** $O_{\text{phys}}(i, t)$ for edge node $i$ at time $t$ is formulated as a multiplicative gate across five physical dimensions [Defined as a formula skeleton]. Within the formula, a zero factor collapses the score to zero; whether each factor measures the physical property it names, and at what thresholds, is not yet established [Hypothesis] [Needs empirical validation] (`ISSUES.en.md` Issue #01, #04, #06). Because the calibration parameters below are non-public, third parties cannot yet reproduce or verify a given score from the public specification alone:
 
-$$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{tier}}(i)$$
+$$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{assurance}}(i)$$
 
 * $G_{\text{env}}(i, t) \in \{0, 1\}$: **Thermodynamic Energy-Budget Gate** enforcing verification power limits and die-temperature isolation.
 * $\mathcal{K}_{\text{PUF}}(i, t) \in [0, 1]$: **Temperature-Compensated PUF Consistency**, evaluating corrected Hamming distance against thermal drift curves while blocking discontinuous impedance jumps.
 * $\mathcal{C}_{\text{modal}}(i, t) \in [0, 1]$: **In-Enclave Cross-Modal Entanglement**, measuring phase-lagged cross-correlations across physical modalities (e.g., compute power draw $W$ vs. thermal dissipation latency $IR$ at physical lag $\tau_{W,IR}^* > 0$).
 * $\mathcal{S}_{\text{space}}(i, t) \in [0, 1]$: **Space-Time Continuity Score**, evaluating speed-of-light RTT bounds and CSI multipath similarity online, or bounded inertial trajectories offline.
-* $\eta_{\text{tier}}(i) \in (0, 1]$: **Assurance Tier Cap** determined by hardware packaging integrity (`Tier 1: Monolithic = 1.0`, `Tier 2: Enclave-Bound`, `Tier 3: Edge Lite`).
+* $\eta_{\text{assurance}}(i) \in (0, 1]$: **Assurance Level Cap** determined by hardware packaging integrity (`Assurance Level A: Monolithic = 1.0`, `Assurance Level B: Enclave-Bound`, `Assurance Level C: Edge Lite`).
 
-*(Note: Specific physical lag constants $\tau_{XY}^*$, sensitivity parameters $\alpha_{\text{puf}}, \beta_{\text{tof}}$, modal weights $w_{XY}$, jump thresholds $\theta_{\text{jump}}$, and lower-tier caps $\eta_{\text{tier}}$ are maintained within `[Foundry Core / Proprietary Calibration]` to prevent hardware spoofing jig tuning.)*
+*(Note: Specific physical lag constants $\tau_{XY}^*$, sensitivity parameters $\alpha_{\text{puf}}, \beta_{\text{tof}}$, modal weights $w_{XY}$, jump thresholds $\theta_{\text{jump}}$, and lower-assurance-level caps $\eta_{\text{assurance}}$ are maintained within `[Foundry Core / Proprietary Calibration]` to prevent hardware spoofing jig tuning.)*
 
 ---
 
-## 4. Device Classes and Assurance Tiers
+## 4. Device Classes and Assurance Levels
 
-To accommodate heterogeneous hardware constraints across industrial, mobility, biometric, and passive asset deployments, the specification defines four device classes and three assurance tiers:
+To accommodate heterogeneous hardware constraints across industrial, mobility, biometric, and passive asset deployments, the specification defines four device classes and three assurance levels:
 
-| Device Class | Physical Profile & Examples | Primary Entropy Anchors | Max Assurance Tier |
+| Device Class | Physical Profile & Examples | Primary Entropy Anchors | Max Assurance Level |
 | :--- | :--- | :--- | :--- |
-| **Class A (Compute)** | High-power compute nodes, edge servers, industrial controllers | PoTD ($W \times IR \times RF$), Silicon/Optical PUF, RTT-ToF | **Tier 1 (Monolithic)** |
-| **Class B (Mobility)** | Autonomous vehicles, drones, telemetry gateways, OBD-II modules | Dual-mode RTT-ToF / Inertial IMU, ENF clock sync, TEE | **Tier 1 / Tier 2** |
-| **Class C (Biometric)** | Wearable physiological monitors, clinical/personal edge sensors | Thermal-compensated PUF, contact impedance, energy-capped ZKP | **Tier 2 (Enclave-Bound) / Tier 1 (SiP)** |
-| **Class D (Passive Tag)** | Battery-free NFC/RFID tags, physical access keys, tamper seals | Optical/RF-PUF backscatter distortion, destructive mesh | **Tier 3 (Edge Lite)** |
+| **Class A (Compute)** | High-power compute nodes, edge servers, industrial controllers | PoTD ($W \times IR \times RF$), Silicon/Optical PUF, RTT-ToF | **Assurance Level A (Monolithic)** |
+| **Class B (Mobility)** | Autonomous vehicles, drones, telemetry gateways, OBD-II modules | Dual-mode RTT-ToF / Inertial IMU, ENF clock sync, TEE | **Assurance Level A / Assurance Level B** |
+| **Class C (Biometric)** | Wearable physiological monitors, clinical/personal edge sensors | Thermal-compensated PUF, contact impedance, energy-capped ZKP | **Assurance Level B (Enclave-Bound) / Assurance Level A (SiP)** |
+| **Class D (Passive Tag)** | Battery-free NFC/RFID tags, physical access keys, tamper seals | Optical/RF-PUF backscatter distortion, destructive mesh | **Assurance Level C (Edge Lite)** |
 
 ---
 
@@ -106,21 +106,21 @@ To accommodate heterogeneous hardware constraints across industrial, mobility, b
 ### Non-Goals (Structural Limitations)
 * **No Semantic Truth Evaluation**: The protocol verifies that a sensor observed a physical signal at a specific time and place; it does not evaluate the moral, scientific, or legal validity of the surrounding human activity.
 * **No Immunity Against Macro-Scale Environmental Staging**: If an adversary constructs a full-scale physical replica environment around an uncompromised sensor (e.g., placing a sensor inside a climate-controlled chamber), the sensor accurately reports the staged physical reality.
-* **No Full PoTD on Disposable Passive Tags**: Sub-dollar passive tags (`Class D`) rely on reader-side backscatter interrogation (`Tier 3`) rather than on-chip thermal/RF cross-correlation.
+* **No Full PoTD on Disposable Passive Tags**: Sub-dollar passive tags (`Class D`) rely on reader-side backscatter interrogation (`Assurance Level C`) rather than on-chip thermal/RF cross-correlation.
 
 ---
 
-## 6. Repository Structure (Two-Tier Architecture)
+## 6. Repository Structure (Public / Foundry Core Architecture)
 
-* **Tier 1 — Public Protocol Specification (This Repository / MIT License)**:
+* **Public Protocol Specification (This Repository / MIT License)**:
   * [`README.md`](./README.md) / [`README.ja.md`](./README.ja.md): Core philosophy, five defense patches, mathematical skeleton, and scope boundaries.
   * [`docs/01_architecture.en.md`](./docs/01_architecture.en.md) / [`docs/01_architecture.ja.md`](./docs/01_architecture.ja.md): Detailed capabilities, non-goals, four system boundaries, and mathematical formulations (`Patch-OE-01` – `05`).
-  * [`docs/02_device_classes.en.md`](./docs/02_device_classes.en.md) / [`docs/02_device_classes.ja.md`](./docs/02_device_classes.ja.md): Hardware specifications for `Class A–D` and certification requirements for `Tier 1–3`.
+  * [`docs/02_device_classes.en.md`](./docs/02_device_classes.en.md) / [`docs/02_device_classes.ja.md`](./docs/02_device_classes.ja.md): Hardware specifications for `Class A–D` and certification requirements for `Assurance Level A–C`.
   * [`docs/03_schema_protocol.en.md`](./docs/03_schema_protocol.en.md) / [`docs/03_schema_protocol.ja.md`](./docs/03_schema_protocol.ja.md): Unified Physical Telemetry JSON schema, In-Enclave ZKP I/O, and offline batch reconciliation.
   * [`ISSUES.en.md`](./ISSUES.en.md) / [`ISSUES.ja.md`](./ISSUES.ja.md): Open semiconductor, cryptographic, signal processing, and supply-chain challenges (`Issue #01` – `#10`).
   * [`SECURITY.en.md`](./SECURITY.en.md) / [`SECURITY.ja.md`](./SECURITY.ja.md): Vulnerability disclosure policy and institutional certification channels.
-* **Tier 2 — Foundry Core (Private / Institutional Access)**:
-  * Proprietary cross-correlation lag constants, thermal drift calibration curves, and Tier 1 hardware root-of-trust certificate authority.
+* **Foundry Core (Private / Institutional Access)**:
+  * Proprietary cross-correlation lag constants, thermal drift calibration curves, and Assurance Level A hardware root-of-trust certificate authority.
 
 ---
 
@@ -128,7 +128,7 @@ To accommodate heterogeneous hardware constraints across industrial, mobility, b
 
 Pull requests are welcomed for lightweight enclave ZKP circuits, physics-informed thermal drift estimators, and non-contact retrofit verification profiles. See [`ISSUES.en.md`](./ISSUES.en.md) for active research challenges.
 
-For hardware vendor certification, Tier 1 root key provisioning, or institutional integration inquiries, refer to [`SECURITY.en.md`](./SECURITY.en.md).
+For hardware vendor certification, Assurance Level A root key provisioning, or institutional integration inquiries, refer to [`SECURITY.en.md`](./SECURITY.en.md).
 
 ---
 

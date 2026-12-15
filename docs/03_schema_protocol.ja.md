@@ -3,7 +3,7 @@
 *English Version: [03_schema_protocol.en.md](./03_schema_protocol.en.md)*
 
 > **Document ID**: POES-SPEC-03  
-> **Status**: RFC Draft v1.0 (Public Tier 1 Specification)  
+> **Status**: RFC Draft v1.0 (Public Specification)  
 > **License**: MIT License  
 > **Engineering Note**: AI-Assisted Structural Engineering
 
@@ -16,6 +16,8 @@
 サイドチャネルによる物理位置の逆算漏洩（`Patch-OE-01`）の低減を意図し、設計上、生のアナログ波形（$W, IR, RF, \text{ENF}$）はエンクレーブ境界でシリアライズされない [定義済み（スキーマ）]。下流システムへの送信向けにシリアライズされるのは、アテストされた証明、境界付けられた空間アンカー、算出済みの**物理実存スコア**（$O_{\text{phys}}$）に加え、正確なタイムスタンプ、端末クラス／保証ランク、`rtt_bound_ns`、ゲート構成値といった、それ自体が情報を漏らしうるメタデータである。したがってレシート全体の位置・ペイロードプライバシーは確立していない [仮説] [要実証]（`../ISSUES.ja.md` Issue #02）。
 
 ### 1.1 JSON スキーマ定義
+
+> **用語対応:** スキーマ識別子 `assurance_tier`、`eta_tier_applied` および列挙値 `TIER_1_MONOLITHIC` / `TIER_2_ENCLAVE_BOUND` / `TIER_3_EDGE_LITE` は互換性のため維持し、それぞれ Assurance Level A / B / C（Aが最強、Cが最弱）を指す。公開層は Public / Foundry Core と呼び、「Tier」は経済的アクセス／ライセンス階層の専用語とする。
 
 ```json
 {
@@ -131,7 +133,7 @@
 }
 ```
 
-### 1.2 参照テレメトリレシート例（Class A / Tier 1）
+### 1.2 参照テレメトリレシート例（Class A / Assurance Level A）
 
 ```json
 {
