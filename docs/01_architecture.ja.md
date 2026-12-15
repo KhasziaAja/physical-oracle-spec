@@ -36,7 +36,7 @@
 | :--- | :--- | :--- | :--- |
 | **1. アナログ・デジタル境界** | ADCからTEEへの直接署名、およびエンクレーブ内部での異種物理位相相関の計算。 | センサー素子自体の物理的破壊、筐体外部における大規模な現実環境のすり替え。 | Direct Enclave Bus（隔離されたSPI/I2C または単一SiP） |
 | **2. ベンダー・仕様境界** | PUFチャレンジ・レスポンススキーマ、エントロピー要件、および `Assurance Level A–C` 認定基準。 | 半導体製造プロセス、放熱ヒートシンク設計、工場出荷時のプロビジョニング運用。 | Device Attestation Profile（`Class A–D`） |
-| **3. 1階（公開）・2階（秘匿）境界** | **Public（公開）**: テレメトリJSONスキーマ、ZKP回路インターフェース、ToF/CSI計測手順。 | **Assurance Level B（秘匿）**: 固有の位相遅延定数（$\tau^*$）、感度重み、異常検知閾値。 | Oracle Verification API（ブラックボックス・スコア評価） |
+| **3. Public（公開）・Foundry Core（秘匿）境界** | **Public（公開）**: テレメトリJSONスキーマ、ZKP回路インターフェース、ToF/CSI計測手順。 | **Foundry Core（秘匿）**: 固有の位相遅延定数（$\tau^*$）、感度重み、異常検知閾値。 | Oracle Verification API（ブラックボックス・スコア評価） |
 | **4. エッジ・上位レイヤー境界** | 署名済みテレメトリレシートおよび **物理実存スコア**（$O_{\text{phys}}$）の発行。 | ドメイン因果監査、金融・保険数理プライシング、AI学習パイプラインへの投入。 | Unified Physical Telemetry Schema（JSON / Protobuf） |
 
 ---
@@ -114,7 +114,7 @@ $$\mathcal{S}_{\text{space}}(i, t) = \begin{cases} \exp\left( -\beta_{\text{tof}
 
 | パラメータ / コンポーネント | 可視性 | ガバナンス配置 |
 | :--- | :--- | :--- |
-| $O_{\text{phys}}$ の乗算構造および `Patch-OE-01`–`05` の論理 | **公開 (MIT)** | Assurance Level A 公開仕様（本ドキュメント） |
+| $O_{\text{phys}}$ の乗算構造および `Patch-OE-01`–`05` の論理 | **公開 (MIT)** | Public 公開仕様（本ドキュメント） |
 | 固有物理伝播遅延定数 $\tau_{XY}^*$ および許容幅 | **非公開** | `[Foundry Core / Proprietary Calibration]` |
 | 感度指数 $\alpha_{\text{puf}}, \beta_{\text{tof}}$ およびモダリティ重み $w_{XY}$ | **非公開** | `[Foundry Core / Proprietary Calibration]` |
 | 不連続ジャンプ閾値 $\theta_{\text{jump}}$ およびランク上限係数 $\eta_{\text{assurance}}$ | **非公開** | `[Foundry Core / Proprietary Calibration]` |

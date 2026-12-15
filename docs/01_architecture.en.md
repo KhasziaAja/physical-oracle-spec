@@ -35,7 +35,7 @@ The items below state design intent. Each is conditional on the cited open items
 | :--- | :--- | :--- | :--- |
 | **1. Analog vs. Digital Edge** | Direct ADC-to-TEE signing; cross-modal phase correlation inside enclave. | Physical destruction of sensor element; macro-scale physical staging outside enclosure. | Direct Enclave Bus (Isolated SPI/I2C or Monolithic SiP) |
 | **2. Vendor vs. Spec** | PUF challenge-response schema, entropy requirements, and `Assurance Level A–C` criteria. | Semiconductor fabrication processes, thermal heatsink design, factory provisioning logistics. | Device Attestation Profile (`Class A–D`) |
-| **3. Assurance Level A Open vs. Assurance Level B Closed** | **Assurance Level A (Public)**: Telemetry JSON schema, ZKP circuit interface, ToF/CSI procedures. | **Assurance Level B (Proprietary)**: Exact phase-lag constants ($\tau^*$), sensitivity weights, anomaly thresholds. | Oracle Verification API (Black-box score evaluation) |
+| **3. Public Open vs. Foundry Core Closed** | **Public**: Telemetry JSON schema, ZKP circuit interface, ToF/CSI procedures. | **Foundry Core (Proprietary)**: Exact phase-lag constants ($\tau^*$), sensitivity weights, anomaly thresholds. | Oracle Verification API (Black-box score evaluation) |
 | **4. Edge vs. Upper Layers** | Issuance of signed telemetry receipts and **Physical Origin Score** ($O_{\text{phys}}$). | Causal domain auditing, financial/actuarial pricing, AI model training ingestion. | Unified Physical Telemetry Schema (JSON / Protobuf) |
 
 ---
