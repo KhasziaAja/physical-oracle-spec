@@ -1,9 +1,9 @@
 # Open Engineering & Physics Challenges (`ISSUES.en.md`)
 
-*“ú–{Œê”Å: [ISSUES.ja.md](./ISSUES.ja.md)*
+*æ—¥æœ¬èªžç‰ˆ: [ISSUES.ja.md](./ISSUES.ja.md)*
 
 > **Document ID**: POES-ISSUES-01  
-> **Status**: Open Call for Research & Contributions (Tier 1 Public)  
+> **Status**: Open Call for Research & Contributions (Public)  
 > **License**: MIT License  
 > **Engineering Note**: AI-Assisted Structural Engineering
 
@@ -22,7 +22,7 @@ This document catalogs the ten primary unresolved semiconductor, cryptographic, 
 * **Open Challenge**: Specify an ultra-lightweight folding ZKP circuit (e.g., Nova or Sangria variants) and minimal hardware gate accelerator profile capable of proving phase-lagged cross-correlation over $10^3$ time-series samples in $< 50\text{ ms}$ under a $< 10\text{ mW}$ power envelope.
 
 ### Issue #03: `[Material Science]` Mitigating Aging-Induced False Triggers in Destructive Tamper Meshes (`Patch-OE-02`)
-* **Problem Statement**: Ultra-fine conductive tamper meshes wrapping `Tier 1` SiPs must sever and zeroize keys upon micro-probe insertion. However, industrial, automotive, and outdoor deployments subject packages to thermal cycling ($-40^\circ\text{C}$ to $+85^\circ\text{C}$), humidity, and mechanical vibration, causing natural metal electromigration or micro-fractures that falsely trigger key erasure ("self-bricking").
+* **Problem Statement**: Ultra-fine conductive tamper meshes wrapping `Assurance Level A` SiPs must sever and zeroize keys upon micro-probe insertion. However, industrial, automotive, and outdoor deployments subject packages to thermal cycling ($-40^\circ\text{C}$ to $+85^\circ\text{C}$), humidity, and mechanical vibration, causing natural metal electromigration or micro-fractures that falsely trigger key erasure ("self-bricking").
 * **Open Challenge**: Develop an elastic conductive polymer/composite mesh or differential impedance-spectrum classifier capable of distinguishing localized micron-scale mechanical piercing from gradual macro-scale thermal expansion and vibration over a 10-year operational lifespan.
 
 ---
@@ -34,7 +34,7 @@ This document catalogs the ten primary unresolved semiconductor, cryptographic, 
 * **Open Challenge**: Formulate a Physics-Informed Neural Network (PINN) or semiconductor process-parameter estimator that predicts a chip's non-linear high/low-temperature PUF drift trajectory solely from a single millisecond-scale room-temperature pulse test on the assembly line.
 
 ### Issue #05: `[RF / Sensing]` Multipath Clutter Cancellation in Zero-Power Backscatter Interrogation (`Patch-OE-03`)
-* **Problem Statement**: Passive `Class D` tags rely on reader-side measurement of non-linear harmonic and polarization distortions in reflected RF or optical backscatter (`Tier 3`). In dense metal warehouses or dynamic human environments, ambient multipath reflections severely degrade the Signal-to-Noise Ratio (SNR), masking the tag's microscopic PUF signature.
+* **Problem Statement**: Passive `Class D` tags rely on reader-side measurement of non-linear harmonic and polarization distortions in reflected RF or optical backscatter (`Assurance Level C`). In dense metal warehouses or dynamic human environments, ambient multipath reflections severely degrade the Signal-to-Noise Ratio (SNR), masking the tag's microscopic PUF signature.
 * **Open Challenge**: Define a multi-frequency harmonic modulation and spatial beamforming protocol that isolates sub-millimeter tag-intrinsic backscatter non-linearities from dynamic environmental clutter without adding active power circuitry to the tag.
 
 ---
@@ -62,5 +62,5 @@ This document catalogs the ten primary unresolved semiconductor, cryptographic, 
 * **Open Challenge**: Define a multi-signature physical handover protocol combining destructive proof-of-death telemetry (or physical shard verification) with a time-locked transition window to prevent dual-node Sybil forks.
 
 ### Issue #10: `[Legacy Integration]` Non-Contact Acoustic & Load Verification for Brownfield Retrofits
-* **Problem Statement**: Over 95% of existing industrial machinery and vehicles communicate over unauthenticated legacy buses (RS-485, raw CAN, 4â€“20 mA analog loops). When attaching an external `Tier 2` Retrofit Oracle, an adversary can spoof the legacy wire interface between the machine and the adapter.
+* **Problem Statement**: Over 95% of existing industrial machinery and vehicles communicate over unauthenticated legacy buses (RS-485, raw CAN, 4â€“20 mA analog loops). When attaching an external `Assurance Level B` Retrofit Oracle, an adversary can spoof the legacy wire interface between the machine and the adapter.
 * **Open Challenge**: Establish a standardized non-contact cross-validation profile fusing Non-Intrusive Load Monitoring (NILM current harmonic signatures on external power mains) with chassis piezo-acoustic vibration spectra to physically verify machine state independently of legacy data wires.
