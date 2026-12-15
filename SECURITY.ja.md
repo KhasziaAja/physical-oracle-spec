@@ -4,7 +4,7 @@
 
 > **Document ID**: POES-SEC-01
 >
-> **Scope**: Public Tier 1 Governance & Tier 2 Institutional Gateway
+> **Scope**: Public Governance & Assurance Level B Institutional Gateway
 >
 > **License**: MIT License
 >
@@ -16,8 +16,8 @@
 
 | ガバナンス階層 | 可視性 | スコープと責任領域 | 
 | ----- | ----- | ----- | 
-| **Tier 1: 公開プロトコル仕様** | **公開 (MIT License)** | システムアーキテクチャ（`Patch-OE-01` – `05`）、数理骨格（$O_{\text{phys}}$）、端末クラス分類（`Class A–D`）、統一テレメトリ JSON スキーマ、および公開未解決課題リスト。 | 
-| **Tier 2: Foundry Core キャリブレーション** | **非公開 / 機関限定** | 固有の異種物理位相遅延定数（$\tau_{XY}^*$）、感度指数（$\alpha_{\text{puf}}, \beta_{\text{tof}}$）、モダリティ重み（$w_{XY}$）、ジャンプ検知閾値（$\theta_{\text{jump}}$）、下位ランク上限係数（$\eta_{\text{tier}}$）、および `Tier 1 (Monolithic)` ルートCA署名権限。 | 
+| **Assurance Level A: 公開プロトコル仕様** | **公開 (MIT License)** | システムアーキテクチャ（`Patch-OE-01` – `05`）、数理骨格（$O_{\text{phys}}$）、端末クラス分類（`Class A–D`）、統一テレメトリ JSON スキーマ、および公開未解決課題リスト。 | 
+| **Assurance Level B: Foundry Core キャリブレーション** | **非公開 / 機関限定** | 固有の異種物理位相遅延定数（$\tau_{XY}^*$）、感度指数（$\alpha_{\text{puf}}, \beta_{\text{tof}}$）、モダリティ重み（$w_{XY}$）、ジャンプ検知閾値（$\theta_{\text{jump}}$）、下位ランク上限係数（$\eta_{\text{assurance}}$）、および `Assurance Level A (Monolithic)` ルートCA署名権限。 | 
 
 ## 2. プロトコル脆弱性の報告
 
@@ -39,11 +39,11 @@
 
 ## 3. 機関向けアクセス（`[Foundry Core / Proprietary Calibration]`）
 
-Tier 2 キャリブレーションバイナリ、検証回路ハッシュ、および `Tier 1 (Monolithic)` シリコン認定へのアクセスは、審査を通過したハードウェア製造業者、暗号インフラ運用者、および機関監査パートナーに限定される。
+Assurance Level B キャリブレーションバイナリ、検証回路ハッシュ、および `Assurance Level A (Monolithic)` シリコン認定へのアクセスは、審査を通過したハードウェア製造業者、暗号インフラ運用者、および機関監査パートナーに限定される。
 
 ### 適格基準
 
-1. **半導体およびエッジハードウェアベンダー**: 単一 System-in-Package（SiP）統合型のセンサー・エンクレーブダイ（`Patch-OE-02`）に対する `Tier 1` ルートCAプロビジョニングを求める製造業者。
+1. **半導体およびエッジハードウェアベンダー**: 単一 System-in-Package（SiP）統合型のセンサー・エンクレーブダイ（`Patch-OE-02`）に対する `Assurance Level A` ルートCAプロビジョニングを求める製造業者。
 
 2. **エンタープライズおよび産業用テレメトリ運用者**: `[Foundry Core]` の動的遅延キャリブレーションに対するリアルタイム検証を必要とする `Class A` または `Class B` インフラノードの運用組織。
 
@@ -55,4 +55,4 @@ Tier 2 キャリブレーションバイナリ、検証回路ハッシュ、お�
 
 2. **暗号鍵交換**: 検証回路バイナリおよびキャリブレーションパラメータを受信するための暗号化チャネルを確立するため、帯域外（Out-of-Band）で PGP 公開鍵を交換する。
 
-3. **ハードウェアサンプル監査（`Tier 1` ベンダー向け）**: ルートCA鍵の注入に先立ち、物理プロービングおよび熱クロストーク検証（`Issue #01` および `#03`）を実施するため、SiP統合センサーモジュールのエンジニアリングサンプルを提出する。
+3. **ハードウェアサンプル監査（`Assurance Level A` ベンダー向け）**: ルートCA鍵の注入に先立ち、物理プロービングおよび熱クロストーク検証（`Issue #01` および `#03`）を実施するため、SiP統合センサーモジュールのエンジニアリングサンプルを提出する。

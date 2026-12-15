@@ -3,7 +3,7 @@
 *日本語版: [01_architecture.ja.md](./01_architecture.ja.md)*
 
 > **Document ID**: POES-SPEC-01  
-> **Status**: RFC Draft v1.0 (Public Tier 1 Specification)  
+> **Status**: RFC Draft v1.0 (Public Specification)  
 > **License**: MIT License  
 > **Engineering Note**: AI-Assisted Structural Engineering
 
@@ -21,21 +21,21 @@ The items below state design intent. Each is conditional on the cited open items
 2. **Analog-Layer Tamper & Spoofing Jig Detection**: Intended to evaluate phase-lagged cross-correlations across physical modalities—electrical power draw ($W$), thermal dissipation ($IR$), and ambient electromagnetic noise ($RF$)—to help reject synthetic waveform injectors; the correlation features, their null distributions, and their spoofing resistance are not yet calibrated [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01).
 3. **Speed-of-Light Spatial-Temporal Locking**: Intended to bound physical location and trajectory via nanosecond Round-Trip Time (RTT-ToF) and Channel State Information (CSI) multipath signatures online, or bounded inertial navigation offline; the offline drift bound and tamper-resistant time synchronization are unresolved, so the offline mode bounds movement plausibility rather than proving location [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #06, #07).
 4. **OS-Untrusted Direct Enclave Binding**: Specified to bypass host operating systems and hypervisors by routing raw Analog-to-Digital Converter (ADC) streams directly into a Trusted Execution Environment (TEE) or Hardware Security Module (HSM) [Defined as an architectural requirement] [Not implemented in this public specification].
-5. **Tiered Alibi Grading**: Assigns an assurance rank (`Tier 1` through `Tier 3`) by the packaging and sensor-integration criteria defined in `02_device_classes.en.md` [Defined criteria]; that meeting those criteria delivers the implied assurance level is not yet established, and the tier caps $\eta_{\text{tier}}$ are non-public [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01, #03).
+5. **Assurance-Level Alibi Grading**: Assigns an assurance rank (`Assurance Level A` through `Assurance Level C`) by the packaging and sensor-integration criteria defined in `02_device_classes.en.md` [Defined criteria]; that meeting those criteria delivers the implied assurance level is not yet established, and the assurance-level caps $\eta_{\text{assurance}}$ are non-public [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01, #03).
 
 ### 1.2 Non-Goals (Structural Limitations)
 1. **No Semantic Truth Evaluation**: The protocol verifies that a physical sensor observed a specific physical signal at a given space-time coordinate. It makes no assertions regarding the ethical, scientific, or legal validity of the surrounding human activity.
 2. **No Immunity Against Macro-Scale Physical Staging**: If an adversary constructs a full-scale replica physical environment around an uncompromised sensor (e.g., enclosing a sensor inside a synthetic climate chamber), the hardware faithfully reports the staged physical conditions.
 3. **No Subjective or Non-Digitizable Telemetry**: Human qualitative reports or unrepeatable non-physical events fall outside the protocol boundary.
-4. **No Full Thermodynamic Auditing on Disposable Tags**: Sub-dollar passive tags (`Class D`) cannot sustain on-chip thermal/RF cross-correlation and rely exclusively on reader-side backscatter interrogation (`Tier 3`).
+4. **No Full Thermodynamic Auditing on Disposable Tags**: Sub-dollar passive tags (`Class D`) cannot sustain on-chip thermal/RF cross-correlation and rely exclusively on reader-side backscatter interrogation (`Assurance Level C`).
 
 ### 1.3 Four System Boundaries (Responsibility & I/O Interfaces)
 
 | Boundary | Inside Protocol Responsibility | Outside Protocol Responsibility | Standard Interface |
 | :--- | :--- | :--- | :--- |
 | **1. Analog vs. Digital Edge** | Direct ADC-to-TEE signing; cross-modal phase correlation inside enclave. | Physical destruction of sensor element; macro-scale physical staging outside enclosure. | Direct Enclave Bus (Isolated SPI/I2C or Monolithic SiP) |
-| **2. Vendor vs. Spec** | PUF challenge-response schema, entropy requirements, and `Tier 1–3` criteria. | Semiconductor fabrication processes, thermal heatsink design, factory provisioning logistics. | Device Attestation Profile (`Class A–D`) |
-| **3. Tier 1 Open vs. Tier 2 Closed** | **Tier 1 (Public)**: Telemetry JSON schema, ZKP circuit interface, ToF/CSI procedures. | **Tier 2 (Proprietary)**: Exact phase-lag constants ($\tau^*$), sensitivity weights, anomaly thresholds. | Oracle Verification API (Black-box score evaluation) |
+| **2. Vendor vs. Spec** | PUF challenge-response schema, entropy requirements, and `Assurance Level A–C` criteria. | Semiconductor fabrication processes, thermal heatsink design, factory provisioning logistics. | Device Attestation Profile (`Class A–D`) |
+| **3. Assurance Level A Open vs. Assurance Level B Closed** | **Assurance Level A (Public)**: Telemetry JSON schema, ZKP circuit interface, ToF/CSI procedures. | **Assurance Level B (Proprietary)**: Exact phase-lag constants ($\tau^*$), sensitivity weights, anomaly thresholds. | Oracle Verification API (Black-box score evaluation) |
 | **4. Edge vs. Upper Layers** | Issuance of signed telemetry receipts and **Physical Origin Score** ($O_{\text{phys}}$). | Causal domain auditing, financial/actuarial pricing, AI model training ingestion. | Unified Physical Telemetry Schema (JSON / Protobuf) |
 
 ---
@@ -50,7 +50,7 @@ Adversarial red-teaming against multi-sensor edge architectures exposes five str
 
 ### Patch-OE-02: Monolithic & Optical Binding
 * **Vulnerability Addressed (Man-in-the-Sensor-Wire)**: When external sensors communicate with a TEE over exposed PCB traces, an adversary can attach micro-probes to inject synthetic analog/digital waveforms while the TEE still generates a valid remote attestation.
-* **Defense Mechanism**: Any device utilizing exposed board-level sensor buses is strictly capped at `Tier 2` or lower. Achieving **`Tier 1 (Monolithic)`** requires co-packaging the sensor die (MEMS, photodiode, thermocouple) and the cryptographic enclave within a single resin-encapsulated **System-in-Package (SiP)** wrapped in a **Destructive Tamper Mesh**. Physical probing is designed to sever the mesh and zeroize the PUF root key; distinguishing probing from aging, thermal cycling, and vibration over a service lifetime without false zeroization is unresolved [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01, #03).
+* **Defense Mechanism**: Any device utilizing exposed board-level sensor buses is strictly capped at `Assurance Level B` or lower. Achieving **`Assurance Level A (Monolithic)`** requires co-packaging the sensor die (MEMS, photodiode, thermocouple) and the cryptographic enclave within a single resin-encapsulated **System-in-Package (SiP)** wrapped in a **Destructive Tamper Mesh**. Physical probing is designed to sever the mesh and zeroize the PUF root key; distinguishing probing from aging, thermal cycling, and vibration over a service lifetime without false zeroization is unresolved [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01, #03).
 
 ### Patch-OE-03: Energy-Budgeted Challenge Gating
 * **Vulnerability Addressed (Verification-Induced Battery/Thermal DoS)**: Flooding battery-powered wearables or energy-harvesting tags with dynamic cryptographic challenges depletes energy reserves or induces thermal runaway.
@@ -70,12 +70,12 @@ Adversarial red-teaming against multi-sensor edge architectures exposes five str
 
 ---
 
-## 3. Core Mathematical Formulations (Tier 1 Reference Skeleton)
+## 3. Core Mathematical Formulations (Public Reference Skeleton)
 
 ### 3.1 Master Equation: Physical Origin Score ($O_{\text{phys}}$)
 For edge node $i$ at time $t$, the Physical Origin Score is defined as a multiplicative gate [Defined as a formula skeleton]. The factors' calibration, thresholds, and pass/fail criteria (including false-accept/false-reject targets) are not yet established, and the parameters in §4 are non-public, so a score value cannot yet be reproduced or interpreted as a calibrated assurance level from the public specification alone [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #01, #04, #06):
 
-$$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{tier}}(i)$$
+$$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i, t) \cdot \mathcal{C}_{\text{modal}}(i, t) \cdot \mathcal{S}_{\text{space}}(i, t) \cdot \eta_{\text{assurance}}(i)$$
 
 ### 3.2 Thermodynamic Energy-Budget Gate (`Patch-OE-03`)
 
@@ -107,7 +107,7 @@ Where $c$ is the speed of light, $d_{\text{claim}}$ is claimed physical distance
 
 | Parameter / Component | Visibility | Governance Location |
 | :--- | :--- | :--- |
-| Multiplicative structure of $O_{\text{phys}}$ and `Patch-OE-01`–`05` logic | **Public (MIT)** | Tier 1 Specification (This Document) |
+| Multiplicative structure of $O_{\text{phys}}$ and `Patch-OE-01`–`05` logic | **Public (MIT)** | Assurance Level A Specification (This Document) |
 | Physical propagation lag constants $\tau_{XY}^*$ and tolerance bands | **Private** | `[Foundry Core / Proprietary Calibration]` |
 | Sensitivity exponents $\alpha_{\text{puf}}, \beta_{\text{tof}}$ and modal weights $w_{XY}$ | **Private** | `[Foundry Core / Proprietary Calibration]` |
-| Discontinuous jump threshold $\theta_{\text{jump}}$ and tier caps $\eta_{\text{tier}}$ | **Private** | `[Foundry Core / Proprietary Calibration]` |
+| Discontinuous jump threshold $\theta_{\text{jump}}$ and assurance-level caps $\eta_{\text{assurance}}$ | **Private** | `[Foundry Core / Proprietary Calibration]` |
