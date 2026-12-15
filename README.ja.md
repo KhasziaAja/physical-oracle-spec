@@ -112,7 +112,7 @@ $$O_{\text{phys}}(i, t) = G_{\text{env}}(i, t) \cdot \mathcal{K}_{\text{PUF}}(i,
 
 ## 6. リポジトリ構成（二層アーキテクチャ）
 
-* **Assurance Level A — 公開プロトコル仕様（本リポジトリ / MIT License）**:
+* **Public — 公開プロトコル仕様（本リポジトリ / MIT License）**:
   * [`README.md`](./README.md) / [`README.ja.md`](./README.ja.md): 設計哲学、5つの防衛パッチ、数理骨格、および運用境界。
   * [`docs/01_architecture.en.md`](./docs/01_architecture.en.md) / [`docs/01_architecture.ja.md`](./docs/01_architecture.ja.md): 機能・非目標・4つの境界面の詳細、および `Patch-OE-01` 〜 `05` の数理定式化。
   * [`docs/02_device_classes.en.md`](./docs/02_device_classes.en.md) / [`docs/02_device_classes.ja.md`](./docs/02_device_classes.ja.md): `Class A–D` のハードウェア仕様および `Assurance Level A–C` の認定要件。

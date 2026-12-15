@@ -16,8 +16,8 @@
 
 | ガバナンス階層 | 可視性 | スコープと責任領域 | 
 | ----- | ----- | ----- | 
-| **Assurance Level A: 公開プロトコル仕様** | **公開 (MIT License)** | システムアーキテクチャ（`Patch-OE-01` – `05`）、数理骨格（$O_{\text{phys}}$）、端末クラス分類（`Class A–D`）、統一テレメトリ JSON スキーマ、および公開未解決課題リスト。 | 
-| **Assurance Level B: Foundry Core キャリブレーション** | **非公開 / 機関限定** | 固有の異種物理位相遅延定数（$\tau_{XY}^*$）、感度指数（$\alpha_{\text{puf}}, \beta_{\text{tof}}$）、モダリティ重み（$w_{XY}$）、ジャンプ検知閾値（$\theta_{\text{jump}}$）、下位ランク上限係数（$\eta_{\text{assurance}}$）、および `Assurance Level A (Monolithic)` ルートCA署名権限。 | 
+| **Public: 公開プロトコル仕様** | **公開 (MIT License)** | システムアーキテクチャ（`Patch-OE-01` – `05`）、数理骨格（$O_{\text{phys}}$）、端末クラス分類（`Class A–D`）、統一テレメトリ JSON スキーマ、および公開未解決課題リスト。 | 
+| **Foundry Core キャリブレーション** | **非公開 / 機関限定** | 固有の異種物理位相遅延定数（$\tau_{XY}^*$）、感度指数（$\alpha_{\text{puf}}, \beta_{\text{tof}}$）、モダリティ重み（$w_{XY}$）、ジャンプ検知閾値（$\theta_{\text{jump}}$）、下位ランク上限係数（$\eta_{\text{assurance}}$）、および `Assurance Level A (Monolithic)` ルートCA署名権限。 | 
 
 ## 2. プロトコル脆弱性の報告
 

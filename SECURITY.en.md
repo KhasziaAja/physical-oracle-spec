@@ -14,7 +14,7 @@ To prevent adversarial spoofing jigs, replay generators, and foundry supply-chai
 | Governance Layer | Visibility | Scope & Responsibility |
 | :--- | :--- | :--- |
 | **Assurance Level A: Public Protocol Specification** | **Public (MIT License)** | System architecture (`Patch-OE-01` – `05`), mathematical skeleton ($O_{\text{phys}}$), device classification (`Class A–D`), Unified Telemetry JSON schema, and open research issues. |
-| **Assurance Level B: Foundry Core Calibration** | **Private / Institutional** | Specific cross-modal phase-lag constants ($\tau_{XY}^*$), sensitivity exponents ($\alpha_{\text{puf}}, \beta_{\text{tof}}$), modal weights ($w_{XY}$), jump thresholds ($\theta_{\text{jump}}$), lower-assurance-level caps ($\eta_{\text{assurance}}$), and `Assurance Level A (Monolithic)` Root CA signing authority. |
+| **Foundry Core Calibration** | **Private / Institutional** | Specific cross-modal phase-lag constants ($\tau_{XY}^*$), sensitivity exponents ($\alpha_{\text{puf}}, \beta_{\text{tof}}$), modal weights ($w_{XY}$), jump thresholds ($\theta_{\text{jump}}$), lower-assurance-level caps ($\eta_{\text{assurance}}$), and `Assurance Level A (Monolithic)` Root CA signing authority. |
 
 ## 2. Reporting Protocol Vulnerabilities
 
@@ -32,7 +32,7 @@ We welcome responsible security disclosures from hardware security researchers, 
 
 ## 3. Institutional Access (`[Foundry Core / Proprietary Calibration]`)
 
-Access to Assurance Level B calibration binaries, verification circuit hashes, and `Assurance Level A (Monolithic)` silicon certification is restricted to vetted hardware manufacturers, cryptographic infrastructure operators, and institutional audit partners.
+Access to Foundry Core calibration binaries, verification circuit hashes, and `Assurance Level A (Monolithic)` silicon certification is restricted to vetted hardware manufacturers, cryptographic infrastructure operators, and institutional audit partners.
 
 ### Eligibility Criteria
 
