@@ -3,7 +3,7 @@
 *日本語版: [03_schema_protocol.ja.md](./03_schema_protocol.ja.md)*
 
 > **Document ID**: POES-SPEC-03  
-> **Status**: RFC Draft v1.0 (Public Tier 1 Specification)  
+> **Status**: RFC Draft v1.0 (Public Specification)  
 > **License**: MIT License  
 > **Engineering Note**: AI-Assisted Structural Engineering
 
@@ -16,6 +16,8 @@ This document defines the standardized data serialization format (**Unified Phys
 With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), raw analog waveforms ($W, IR, RF, \text{ENF}$) are by design not serialized at the enclave boundary [Defined schema]. Attested proofs, bounded spatial anchors, and the computed **Physical Origin Score** ($O_{\text{phys}}$) are serialized for downstream ingestion, together with metadata—exact timestamps, device class/tier, `rtt_bound_ns`, and precise gate-component values—that may itself leak information. Location/payload privacy for the receipt as a whole is therefore not established [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #02).
 
 ### 1.1 JSON Schema Definition
+
+> **Terminology correspondence:** Schema identifiers `assurance_tier`, `eta_tier_applied`, and enum values `TIER_1_MONOLITHIC` / `TIER_2_ENCLAVE_BOUND` / `TIER_3_EDGE_LITE` are kept unchanged for compatibility; they denote Assurance Level A / B / C respectively (A strongest, C weakest). The disclosure layer is Public / Foundry Core; "Tier" is reserved for economic access / license tiers.
 
 ```json
 {
@@ -69,7 +71,7 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
       "type": "number",
       "minimum": 0.0,
       "maximum": 1.0,
-      "description": "Composite multiplicative score O_phys(i, t) with the assurance tier cap eta_tier(i) already applied by the [Foundry Core] authority."
+      "description": "Composite multiplicative score O_phys(i, t) with the assurance level cap eta_tier(i) already applied by the [Foundry Core] authority."
     },
     "gate_components": {
       "type": "object",
@@ -81,7 +83,7 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
         "s_space": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
         "eta_tier_applied": {
           "type": "boolean",
-          "description": "Boolean flag attesting that the assurance tier cap eta_tier(i) has been applied to physical_origin_score."
+          "description": "Boolean flag attesting that the assurance level cap eta_tier(i) has been applied to physical_origin_score."
         }
       }
     },
@@ -131,7 +133,7 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
 }
 ```
 
-### 1.2 Reference Telemetry Receipt Example (Class A / Tier 1)
+### 1.2 Reference Telemetry Receipt Example (Class A / Assurance Level A)
 
 ```json
 {
