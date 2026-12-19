@@ -11,7 +11,7 @@ This document defines the standardized data serialization format (**Unified Phys
 
 ---
 
-## 1. Unified Physical Telemetry Receipt (JSON Schema v1.0)
+## 1. Unified Physical Telemetry Receipt (JSON Schema v1.1)
 
 With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), raw analog waveforms ($W, IR, RF, \text{ENF}$) are by design not serialized at the enclave boundary [Defined schema]. Attested proofs, bounded spatial anchors, and the computed **Physical Origin Score** ($O_{\text{phys}}$) are serialized for downstream ingestion, together with metadata—exact timestamps, device class/tier, `rtt_bound_ns`, and precise gate-component values—that may itself leak information. Location/payload privacy for the receipt as a whole is therefore not established [Hypothesis] [Needs empirical validation] (`../ISSUES.en.md` Issue #02).
 
@@ -22,7 +22,7 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://physical-oracle.org/schemas/telemetry-receipt-v1.0.json",
+  "$id": "https://physical-oracle.org/schemas/telemetry-receipt-v1.1.json",
   "title": "Unified Physical Telemetry Receipt",
   "type": "object",
   "required": [
@@ -34,12 +34,13 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
     "gate_components",
     "enclave_zkp",
     "space_time_anchor",
-    "payload_commitment"
+    "payload_commitment",
+    "calibration_binding"
   ],
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "receipt_id": {
       "type": "string",
@@ -51,7 +52,7 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
     },
     "device_profile": {
       "type": "object",
-      "required": ["device_class", "assurance_tier", "ephemeral_nullifier"],
+      "required": ["device_class", "assurance_tier", "ephemeral_nullifier", "firmware_measurement_hash", "sensor_config_hash", "enrollment_epoch"],
       "properties": {
         "device_class": {
           "type": "string",
@@ -63,7 +64,19 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
         },
         "ephemeral_nullifier": {
           "type": "string",
-          "description": "Device session identifier intended to be unlinkable and derived from Dual-Baseline PUF; unlinkability is not yet established, as generation and rotation rules are not defined in the public specification."
+          "description": "Device session identifier intended to be unlinkable and derived from Dual-Baseline PUF; unlinkability is not yet established, as generation and rotation rules are not defined in the public specification."        },
+        "firmware_measurement_hash": {
+          "type": "string",
+          "description": "Hash of the enclave/firmware measurement that produced this receipt. Only pre-registered, signed measurements may execute verifier-supplied circuits; the attestation binds the circuit hash (calibration_binding.circuit_hash) so the trust direction is not inverted."
+        },
+        "sensor_config_hash": {
+          "type": "string",
+          "description": "Hash of the sensor configuration (channels, sampling, pairing) under which gate components were computed."
+        },
+        "enrollment_epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Enrollment epoch of the device identity; re-enrollment increments it, so receipts from a prior enrollment cannot be silently re-presented as current."
         }
       }
     },
@@ -120,6 +133,26 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
         }
       }
     },
+    "calibration_binding": {
+      "type": "object",
+      "description": "Calibration binding envelope (batch 4 (A)). Binds this receipt to the exact non-public calibration parameter set, circuit, and verification key behind O_phys, without disclosing thresholds, correlation weights/lags, or drift curves. parameter_commitment MUST be salted or a Merkle root over individually salted leaves (plain hashes of low-entropy values are dictionary-attackable). parameter_commitment, circuit_hash, and verification_key_hash MUST be public inputs of enclave_zkp. Identity/consistency/validity/attribution: [Bound but non-public]. Threshold adequacy and FAR/FRR: [Unverified].",
+      "required": ["parameter_set_id", "parameter_commitment", "circuit_id", "circuit_hash", "verification_key_hash", "proof_system", "schema_version", "issuer_key_id", "valid_from", "valid_until", "revocation_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "parameter_set_id": { "type": "string", "minLength": 1 },
+        "parameter_commitment": { "type": "string", "minLength": 1 },
+        "circuit_id": { "type": "string", "minLength": 1 },
+        "circuit_hash": { "type": "string", "minLength": 1 },
+        "verification_key_hash": { "type": "string", "minLength": 1 },
+        "proof_system": { "type": "string", "minLength": 1 },
+        "schema_version": { "type": "string", "minLength": 1 },
+        "issuer_key_id": { "type": "string", "minLength": 1 },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_until": { "type": "string", "format": "date-time" },
+        "supersedes": { "type": "string" },
+        "revocation_ref": { "type": "string", "minLength": 1 }
+      }
+    },
     "payload_commitment": {
       "type": "object",
       "required": ["hash_alg", "sensor_data_root", "enclave_signature"],
@@ -137,13 +170,16 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
 
 ```json
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "receipt_id": "9f8c2d14-6b3e-4a91-8e20-3c7b5a19d402",
   "timestamp_utc": "2026-11-27T13:35:00Z",
   "device_profile": {
     "device_class": "CLASS_A_COMPUTE",
     "assurance_tier": "TIER_1_MONOLITHIC",
-    "ephemeral_nullifier": "0x7a9f...e41c"
+    "ephemeral_nullifier": "0x7a9f...e41c",
+    "firmware_measurement_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "sensor_config_hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "enrollment_epoch": 1
   },
   "physical_origin_score": 0.964,
   "gate_components": {
@@ -165,6 +201,19 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
     "rtt_bound_ns": 1420,
     "offline_interval_sec": 0
   },
+  "calibration_binding": {
+    "parameter_set_id": "ps-example-0001",
+    "parameter_commitment": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "circuit_id": "poes-cross-modal-v1",
+    "circuit_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "verification_key_hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "proof_system": "NOVA_FOLDING",
+    "schema_version": "1.1",
+    "issuer_key_id": "example-enclave-key-1",
+    "valid_from": "2026-11-01T00:00:00Z",
+    "valid_until": "2027-02-01T00:00:00Z",
+    "revocation_ref": "registry-example:v1:position-0001"
+  },
   "payload_commitment": {
     "hash_alg": "SHA-3-256",
     "sensor_data_root": "0x8e3a77...12cd",
@@ -172,6 +221,18 @@ With the intention of reducing side-channel geolocation leaks (`Patch-OE-01`), r
   }
 }
 ```
+
+
+### 1.3 Calibration Binding (schema v1.1) [Defined format] [Not implemented registry]
+
+The gate thresholds, correlation pairs/weights/lags, PUF drift separation, and Class × Assurance Level assignment behind $O_{\text{phys}}$ remain non-public in `[Foundry Core]` by design. Schema v1.1 therefore requires every receipt to carry a `calibration_binding` envelope (see schema description above; canonical policy in the profile repository), plus `firmware_measurement_hash`, `sensor_config_hash`, and `enrollment_epoch` in `device_profile`. `parameter_commitment`, `circuit_hash`, and `verification_key_hash` MUST be public inputs of `enclave_zkp`, and `calibration_binding.circuit_id` MUST match `enclave_zkp.circuit_id`.
+
+- Publicly verifiable: enclave signature, binding identity/consistency, validity window, attribution — [Bound but non-public].
+- Not publicly verifiable: threshold and correlation-weight adequacy, FAR/FRR — [Unverified] pending empirical validation. The envelope does not upgrade those claims.
+- Legacy v1.0 receipts carry no envelope; their calibration identity is [Unverified] and they MUST NOT be presented as bound.
+- Gate-component values in `gate_components` SHOULD be disclosed rounded (bucketed) rather than at full precision, to limit metadata leakage, while the binding envelope carries the exact-set identity. Rounding granularity is not yet fixed [Hypothesis].
+- Only pre-registered, signed firmware measurements may execute verifier-supplied circuits; an attestation that does not bind `circuit_hash` and `firmware_measurement_hash` does not establish which code ran.
+
 
 ---
 
@@ -185,7 +246,7 @@ The interface below is specified with the intention of executing cross-modal ver
 * Continuous impedance derivative $\partial R_i(t) / \partial t$.
 
 ### 2.2 Public Inputs & Circuit Assertions
-* **Public Inputs**: Verifier nonce $N_v$, timestamp commitment $T_{\text{commit}}$, ephemeral session nullifier, and hash of the `[Foundry Core]` verification circuit binary.
+* **Public Inputs**: Verifier nonce $N_v$, timestamp commitment $T_{\text{commit}}$, ephemeral session nullifier, hash of the `[Foundry Core]` verification circuit binary, and — required since receipt schema v1.1 — `parameter_commitment`, `circuit_hash`, and `verification_key_hash` from `calibration_binding` (§1.3), so the proof is bound to the exact calibration set and cannot be re-presented under a different envelope [Defined requirement] [Not implemented].
 * **Circuit Assertions**:
   1. $G_{\text{env}}(i, t) = 1$ (Energy budget and die-temperature limits respected).
   2. $\mathcal{K}_{\text{PUF}}(i, t) \ge \tau_{\text{puf}}$ and $\|\partial R_i / \partial t\| < \theta_{\text{jump}}$ (Valid hardware identity without physical probe tampering).
