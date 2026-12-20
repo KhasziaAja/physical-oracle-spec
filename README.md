@@ -8,6 +8,10 @@
 
 > **Maturity tags** (used throughout this repository): **[Defined]** = the format, rule, or interface is specified in the public text; **[Hypothesis]** = a design claim whose mechanism is not yet established; **[Not implemented]** = no implementation or computable procedure is provided in the public specification; **[Needs empirical validation]** = the claim requires measurement, calibration, or adversarial testing that has not yet been reported. A claim tagged [Hypothesis], [Not implemented], or [Needs empirical validation] is conditional on the open items cited next to it in `ISSUES.en.md` and must not be read as a present-tense guarantee.
 
+> **Core hypothesis [Hypothesis]:** If the sensor and the enclave are sealed in the same chip and the correlations among power, heat, and radio emission are measured internally, injecting a synthetic signal that never passed through a physical process costs more than genuine measurement.
+>
+> **Falsified if:** cheap emulation or waveform synthesis can reproduce those correlations and pass verification on a sustained basis.
+
 **Physical Oracle & Edge Spec** is an open hardware-to-cryptography interface specification designed with the goal of establishing verifiable **Physical Alibi** [Hypothesis] [Needs empirical validation] (see `ISSUES.en.md` Issue #01–#10) and **Thermodynamic Grounding** for edge devices, sensors, and compute nodes. By binding raw analog measurements directly to physical laws—thermodynamic dissipation, the speed of light, and silicon/optical manufacturing variations—it is intended to help downstream cryptographic provenance oracles and actuarial risk engines distinguish genuine physical telemetry from simulated or injected synthetic data, subject to the unresolved calibration, spoofing-resistance, and implementation items in `ISSUES.en.md` (in particular Issue #01, #02, #04, and #05).
 
 ---
